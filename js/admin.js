@@ -251,6 +251,8 @@
   let fileState = null;
   let slugTouched = false;
   let dragId = null;
+  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#project-form")) renderPreview(); });
+  document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#project-form")) renderPreview(); });
   let pollTimer = null;
 
   function pathFromUrl(url, bucket) {
@@ -404,6 +406,59 @@
     await sb.auth.signOut();
   });
 
+
+  // ---- live preview of the project card while editing ----
+  const PV_LABEL = { addon: "Addon", texturepack: "Texture pack", script: "Script" };
+  const PV_ICON = {
+    addon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+    texturepack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>',
+    script: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4c-2 0-2 1.5-2 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 1.5 0 3 2 3M16 4c2 0 2 1.5 2 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 1.5 0 3-2 3"/></svg>',
+  };
+  function renderPreview() {
+    const box = $("#project-preview");
+    const f = $("#project-form");
+    if (!box || !f) return;
+    const val = (n) => ((f.elements[n] && f.elements[n].value) || "").trim();
+    const type = (f.querySelector('input[name="type"]:checked') || {}).value || "addon";
+    const name = val("name") || "Project name";
+    const desc = val("description") || "Short description shows here.";
+    const tags = val("tags").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8);
+    const featured = f.elements.featured && f.elements.featured.checked;
+    const draft = f.elements.is_draft && f.elements.is_draft.checked;
+    const first = images[0] ? images[0].url || images[0].preview : "";
+    const thumb = el("div", { class: "thumb thumb--" + type });
+    if (first) {
+      thumb.append(
+        el("img", { src: first, alt: "", class: "img-blur-bg loaded" }),
+        el("img", { src: first, alt: "", class: "img-contain-fg loaded" })
+      );
+    } else {
+      const ic = el("span", { class: "thumb-icon" });
+      ic.innerHTML = PV_ICON[type] || PV_ICON.addon;
+      thumb.append(ic);
+    }
+    const meta = el("div", { class: "meta" }, [
+      el("span", { class: "badge", text: PV_LABEL[type] || "Addon" }),
+      featured ? el("span", { class: "badge badge-featured", text: "Featured" }) : null,
+      draft ? el("span", { class: "badge badge-draft", text: "Draft" }) : null,
+      val("version") ? el("span", { class: "meta-text", text: val("version") }) : null,
+    ].filter(Boolean));
+    const buttons = [];
+    if (val("download_url") || fileState) buttons.push(el("span", { class: "btn btn-primary btn-small", text: val("download_label") || "Download" }));
+    if (val("page_url")) buttons.push(el("span", { class: "btn btn-ghost btn-small", text: val("page_label") || "Project page" }));
+    buttons.push(el("span", { class: "btn btn-ghost btn-small", text: "Report a bug" }));
+    const card = el("article", { class: "card" }, [
+      thumb,
+      meta,
+      el("h3", { text: name }),
+      el("p", { class: "card-desc", text: desc }),
+      tags.length ? el("ul", { class: "tags" }, tags.map((tg) => el("li", {}, el("span", { class: "tag-link", text: tg })))) : null,
+      el("div", { class: "card-actions" }, buttons),
+    ].filter(Boolean));
+    if (images.length > 1) card.append(el("p", { class: "hint preview-count", text: "+" + (images.length - 1) + " more image" + (images.length > 2 ? "s" : "") + " in the slider" }));
+    box.replaceChildren(card);
+  }
+
   function renderThumbs() {
     thumbs.replaceChildren(
       ...images.map((item, index) => {
@@ -432,6 +487,7 @@
       })
     );
     $("#error-images").textContent = "";
+    renderPreview();
   }
 
   imageInput.addEventListener("change", () => {
