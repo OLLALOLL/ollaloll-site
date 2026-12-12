@@ -1132,6 +1132,7 @@
           el("span", { text: t("dictionary.added") + " " + formatDate(term.added_on) }),
           accuracyBadge(term),
         ]),
+        el("a", { class: "lib-more", href: termHref(term), text: "Click to see more" }),
       ]);
     }
 
@@ -1371,6 +1372,7 @@
             html: icon("link"),
           }),
         ]),
+        el("a", { class: "lib-more", href: "/quote?q=" + encodeURIComponent(quote.slug), text: "Click to see more" }),
       ]);
     }
 
@@ -1711,6 +1713,7 @@
       return el("a", { class: "lib-island", href: "library/" + encodeURIComponent(group.key) + "/" }, [
         el("h2", { class: "lib-island-name", text: group.category }),
         el("span", { class: "lib-island-count", text: countLabel(group.items.length) }),
+        el("span", { class: "lib-more", text: "Click to see more" }),
       ]);
     }
 
