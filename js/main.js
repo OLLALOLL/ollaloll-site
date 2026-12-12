@@ -4301,7 +4301,7 @@
     active = false;
     if (pull >= TRIG * 0.85) {
       busy = true;
-      ind.classList.add("spin");
+      ind.classList.add("ptr-go");
       set(56, true);
       setTimeout(function () { location.reload(); }, 200);
     } else set(0, true);
