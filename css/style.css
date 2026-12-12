@@ -5127,3 +5127,8 @@ html.theme-instant,html.theme-instant *,html.theme-instant *::before,html.theme-
 /* New badge */
 .badge-new{background:var(--violet-2);color:#fff;letter-spacing:.02em}
 html[data-theme="dark"] .badge-new{background:var(--violet-2);color:#0f1a13}
+
+/* library card "see more" link */
+.lib-more{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:600;font-size:.92rem;color:var(--violet-2);text-decoration:none}
+.lib-more::after{content:"→";transition:transform .2s ease}
+.lib-more:hover::after{transform:translateX(3px)}

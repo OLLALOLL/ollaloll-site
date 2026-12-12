@@ -1674,6 +1674,7 @@
       return el("li", { class: "dict-term" }, [
         el("div", { class: "dict-term-head" }, [el("h3", {}, el("a", { href: entryHref(entry), text: entry.name }))]),
         preview ? el("p", { text: preview.length > 160 ? preview.slice(0, 160) + "…" : preview }) : null,
+        el("a", { class: "lib-more", href: entryHref(entry), text: "Click to see more" }),
       ]);
     }
 
