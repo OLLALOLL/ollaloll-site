@@ -5111,3 +5111,15 @@ body.lb-open{overflow:hidden}
 ::view-transition-old(root){z-index:1}
 ::view-transition-new(root){z-index:2}
 html.theme-instant,html.theme-instant *,html.theme-instant *::before,html.theme-instant *::after{transition:none!important}
+
+/* image fade-in */
+.img-contain-fg,.img-blur-bg,.gallery-thumb img,.card img{transition:opacity .45s ease}
+.img-contain-fg:not(.loaded),.gallery-thumb img:not(.loaded),.card img:not(.loaded){opacity:0}
+.img-blur-bg:not(.loaded){opacity:0}
+.img-blur-bg.loaded{opacity:var(--blur-op,1)}
+
+/* did you mean */
+.suggest{margin-top:22px}
+.suggest-label{margin:0 0 10px;color:var(--muted);font-size:.95rem}
+.suggest-list{display:flex;flex-wrap:wrap;gap:10px}
+.empty .suggest{margin:16px 0 18px}

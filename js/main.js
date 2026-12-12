@@ -917,6 +917,7 @@
 
     function show(next) {
       index = (next + images.length) % images.length;
+      if (main.src !== images[index]) main.classList.remove("loaded");
       mainBg.src = images[index];
       main.src = images[index];
       main.alt = t("project.imageAlt", { name, n: index + 1, total: images.length });
@@ -1024,6 +1025,70 @@
     );
   }
 
+  // "Did you mean...?" — finds the projects/pages closest to a mistyped name.
+  function normName(v) {
+    return String(v || "").toLowerCase().replace(/^olla'?s?[\s-]*/, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function editDistance(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function closeness(q, name) {
+    if (!q || !name) return 0;
+    if (name.includes(q) || q.includes(name)) return 0.9;
+    const qw = q.split(" "), nw = name.split(" ");
+    const near = (w, x) => x.includes(w) || w.includes(x) || 1 - editDistance(w, x) / Math.max(w.length, x.length) >= 0.75;
+    const shared = qw.filter((w) => w.length > 2 && nw.some((x) => x.length > 2 && near(w, x))).length;
+    const words = shared / Math.max(qw.length, 1);
+    const edit = 1 - editDistance(q, name) / Math.max(q.length, name.length);
+    return Math.max(words * 0.85, edit);
+  }
+  function suggestMatches(query) {
+    const q = normName(decodeURIComponent(query || ""));
+    const pages = [
+      { name: "Home", href: "/" }, { name: "Projects", href: "/projects" }, { name: "About", href: "/about" },
+      { name: "Contact", href: "/contact" }, { name: "Report a bug", href: "/report-bug" },
+    ];
+    return loadProjects()
+      .catch(() => [])
+      .then((projects) => {
+        const items = pages.concat((projects || []).map((p) => ({ name: p.name, href: "/p/" + encodeURIComponent(p.slug), key: normName(p.slug) })));
+        return items
+          .map((it) => ({ it, score: Math.max(closeness(q, normName(it.name)), it.key ? closeness(q, it.key) : 0) }))
+          .filter((x) => x.score >= 0.6)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map((x) => x.it);
+      });
+  }
+  function suggestBox(query) {
+    const box = el("div", { class: "suggest", hidden: true });
+    suggestMatches(query).then((items) => {
+      if (!items.length) return;
+      box.append(
+        el("p", { class: "suggest-label", text: "Did you mean" }),
+        el("div", { class: "suggest-list" }, items.map((it) => el("a", { class: "btn btn-ghost btn-small", href: it.href, text: it.name })))
+      );
+      box.hidden = false;
+    });
+    return box;
+  }
+  function init404Suggest() {
+    if (document.documentElement.dataset.page !== "notfound" && !document.querySelector("[data-404]")) return;
+    const copy = document.querySelector(".hero-copy");
+    if (!copy) return;
+    const seg = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean).pop() || "";
+    if (!seg) return;
+    copy.append(suggestBox(seg));
+  }
+
   function initProjectPage() {
     const root = $("[data-project-view]");
     if (!root) return;
@@ -1052,6 +1117,7 @@
           el("div", { class: "empty" }, [
             el("h2", { text: t("project.notFound") }),
             el("p", { text: t("project.notFoundText") }),
+            slug ? suggestBox(slug) : null,
             el("a", { class: "btn btn-primary btn-small", href: "/projects", text: t("project.back") }),
           ])
         );
@@ -2303,6 +2369,13 @@
     });
   }
 
+  // fade images in once they've loaded
+  (function () {
+    const mark = (e) => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("loaded"); };
+    document.addEventListener("load", mark, true);
+    document.addEventListener("error", mark, true);
+  })();
+
   function init() {
     hideOrLink($$("[data-donate]"), donate.url);
     hideOrLink($$("[data-discord-server]"), discord.server);
@@ -2316,6 +2389,7 @@
     initBugReportForm();
     initProjects();
     initProjectPage();
+    init404Suggest();
     initHeroRealmCopy();
     initIslandIcons();
     initRecentFeed();
