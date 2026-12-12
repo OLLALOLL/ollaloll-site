@@ -5134,3 +5134,8 @@ html[data-theme="dark"] .badge-new{background:var(--violet-2);color:#0f1a13}
 .lib-more:hover::after{transform:translateX(3px)}
 .lib-island .lib-more{display:flex;margin-top:12px}
 .lib-island:hover .lib-more::after{transform:translateX(3px)}
+
+/* admin theme toggle */
+.admin-bar{justify-content:flex-start}
+.admin-bar .theme-toggle{margin-left:auto;width:44px;height:44px;flex:none}
+.admin-bar .theme-toggle svg{width:20px;height:20px}
