@@ -87,7 +87,7 @@ window.I18N = {
     "projects.filter": "Filter projects by type",
     "projects.all": "All ({n})",
     "projects.loading": "Loading projects...",
-    "projects.error": "Projects could not be loaded right now. Please try again later.",
+    "projects.error": "Couldn't reach the server to load projects. Check your connection and refresh the page in a minute.",
     "projects.none": "No projects yet. Check back soon.",
     "projects.noneCategory": "No projects in this category yet.",
     "project.released": "Released {date}",

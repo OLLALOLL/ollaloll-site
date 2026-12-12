@@ -641,20 +641,58 @@
   }
 
   let projectsRequest = null;
+  // ---- safety net: timeouts + last good copy of the projects ----
+  function fetchWithTimeout(url, opts, ms) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 9000) : null;
+    return fetch(url, Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {})).finally(() => timer && clearTimeout(timer));
+  }
+  function saveProjectsCache(rows) {
+    try { localStorage.setItem("projectsCache", JSON.stringify({ at: Date.now(), rows })); } catch (e) {}
+  }
+  function readProjectsCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem("projectsCache") || "null");
+      return c && Array.isArray(c.rows) && c.rows.length ? c : null;
+    } catch (e) { return null; }
+  }
+  function showStaleNotice(at) {
+    if (document.querySelector(".stale-notice")) return;
+    const when = at ? new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "";
+    const box = el("div", { class: "stale-notice", role: "status" }, [
+      el("span", { text: "Couldn't reach the server, so you're seeing a saved copy" + (when ? " from " + when : "") + "." }),
+      el("button", { type: "button", class: "btn btn-ghost btn-small", text: "Try again" }),
+    ]);
+    box.querySelector("button").addEventListener("click", () => location.reload());
+    const main = document.getElementById("main");
+    (main || document.body).prepend(box);
+  }
   function loadProjects() {
     if (!projectsRequest) {
       projectsRequest =
         SB.url && SB.key
-          ? fetch(SB.url + "/rest/v1/projects?select=*,project_updates(id,version,released_on,notes)&order=featured.desc,sort_order.asc,release_date.desc.nullslast,created_at.desc&project_updates.order=released_on.desc", {
+          ? fetchWithTimeout(SB.url + "/rest/v1/projects?select=*,project_updates(id,version,released_on,notes)&order=featured.desc,sort_order.asc,release_date.desc.nullslast,created_at.desc&project_updates.order=released_on.desc", {
               headers: { apikey: SB.key },
-            }).then((response) => {
-              if (!response.ok) throw new Error("Request failed");
-              return response.json();
-            })
+            }, 9000)
+              .then((response) => {
+                if (!response.ok) throw new Error("Request failed");
+                return response.json();
+              })
+              .then((rows) => {
+                if (Array.isArray(rows) && rows.length) saveProjectsCache(rows);
+                return rows;
+              })
+              .catch((error) => {
+                const cache = readProjectsCache();
+                if (!cache) throw error;
+                showStaleNotice(cache.at);
+                return cache.rows;
+              })
           : Promise.resolve([]);
     }
     return projectsRequest;
   }
+
 
   function trackDownload(project) {
     if (!SB.url || !SB.key) return;
@@ -2050,6 +2088,17 @@
 
     function render() {
       if (state === "loading") return root.replaceChildren(skeletonBlock(1));
+      if (state === "offline") {
+        const retry = el("button", { type: "button", class: "btn btn-primary btn-small", text: "Try again" });
+        retry.addEventListener("click", () => location.reload());
+        return root.replaceChildren(
+          el("div", { class: "empty" }, [
+            el("h2", { text: "Couldn't load this project" }),
+            el("p", { text: "The server isn't answering right now. Check your connection or try again in a minute." }),
+            el("div", { class: "card-actions" }, [retry, el("a", { class: "btn btn-ghost btn-small", href: "/projects", text: t("project.back") })]),
+          ])
+        );
+      }
       if (state === "missing") {
         return root.replaceChildren(
           el("div", { class: "empty" }, [
@@ -2146,12 +2195,13 @@
       state = "missing";
       return;
     }
-    fetch(
+    fetchWithTimeout(
       SB.url +
         "/rest/v1/projects?slug=eq." +
         encodeURIComponent(slug) +
         "&select=*,project_updates(id,version,released_on,notes)&project_updates.order=released_on.desc",
-      { headers: { apikey: SB.key } }
+      { headers: { apikey: SB.key } },
+      9000
     )
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
       .then(
@@ -2161,7 +2211,11 @@
           render();
         },
         () => {
-          state = "missing";
+          // server down or slow: fall back to the saved copy if we have this project
+          const cache = readProjectsCache();
+          project = cache ? cache.rows.find((p) => p.slug === slug) || null : null;
+          if (project) showStaleNotice(cache.at);
+          state = project ? "ready" : "offline";
           render();
         }
       );
