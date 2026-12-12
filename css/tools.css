@@ -3,16 +3,16 @@
 .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .tl-card {
   display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; height: 100%; padding: 22px;
-  border: 1px solid var(--line); border-radius: 24px; background: rgba(var(--t), .04);
-  color: var(--ink); text-decoration: none; transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  border: 1px solid var(--line); border-radius: 24px; background: var(--glass);
+  color: var(--ink); text-decoration: none; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); touch-action: manipulation;
 }
-.tl-card:hover, .tl-card:focus-visible { transform: translateY(-3px); border-color: var(--violet-2); background: rgba(31, 122, 71, .1); }
+.tl-card:hover, .tl-card:focus-visible { transform: translateY(-3px); border-color: rgba(var(--t), .2); box-shadow: 0 14px 34px rgba(0,0,0,.12); }
 .tl-card:focus-visible { outline: 2px solid var(--violet-3); outline-offset: 3px; }
-.tl-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(31, 122, 71, .18); color: var(--violet-3); }
+.tl-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(46, 154, 92, .14); color: var(--violet-2); }
 .tl-ic svg { width: 26px; height: 26px; }
-.tl-t { margin-top: 6px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
+.tl-t { margin-top: 6px; font-family: var(--font-body); font-size: 1.12rem; font-weight: 700; }
 .tl-d { color: var(--muted); font-size: .93rem; line-height: 1.5; }
-.tl-go { margin-top: 6px; color: var(--violet-3); font-weight: 700; font-size: .9rem; }
+.tl-go { margin-top: 6px; color: var(--violet-2); font-weight: 600; font-size: .92rem; }
 @media (prefers-reduced-motion: reduce) { .tl-card { transition: none; } .tl-card:hover, .tl-card:focus-visible { transform: none; } }
 @media (max-width: 560px) { .tl { gap: 28px; } .tl-card { padding: 18px; } }
