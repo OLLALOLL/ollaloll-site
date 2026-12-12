@@ -569,48 +569,55 @@
   function initStage() {
     const stages = $$("[data-stage]").map((stage) => ({ stage, tilt: $(".tilt", stage) })).filter((s) => s.tilt);
     const magSel = ".btn, .nav-links a, .nav-toggle, .theme-toggle, .text-link, .chip, .tab";
-    let raf = 0, ex = 0, ey = 0;
-    function frame() {
-      raf = 0;
+    let ex = -9999, ey = -9999, running = false;
+    const state = new WeakMap();
+    function step() {
+      let busy = false;
       stages.forEach(({ stage, tilt }) => {
         const box = stage.getBoundingClientRect();
         if (!box.width) return;
         const m = 60;
         const near = ex > box.left - m && ex < box.right + m && ey > box.top - m && ey < box.bottom + m;
-        if (near) {
-          const px = Math.max(-0.5, Math.min(0.5, (ex - box.left) / box.width - 0.5));
-          const py = Math.max(-0.5, Math.min(0.5, (ey - box.top) / box.height - 0.5));
-          tilt.style.setProperty("--rx", (-py * 16).toFixed(1) + "deg");
-          tilt.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
-        } else {
-          tilt.style.setProperty("--rx", "0deg");
-          tilt.style.setProperty("--ry", "0deg");
-        }
-        tilt.style.translate = "";
+        const px = near ? Math.max(-0.5, Math.min(0.5, (ex - box.left) / box.width - 0.5)) : 0;
+        const py = near ? Math.max(-0.5, Math.min(0.5, (ey - box.top) / box.height - 0.5)) : 0;
+        tilt.style.setProperty("--rx", (-py * 16).toFixed(1) + "deg");
+        tilt.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
       });
-      $$(magSel).forEach((m) => {
-        const r = m.getBoundingClientRect();
+      $$(magSel).forEach((el) => {
+        const r = el.getBoundingClientRect();
         if (!r.width) return;
-        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        let s = state.get(el);
+        if (!s) { s = { x: 0, y: 0, k: 1 }; state.set(el, s); }
+        const cx = r.left - s.x + r.width / 2, cy = r.top - s.y + r.height / 2;
         const dx = ex - cx, dy = ey - cy;
-        const reach = 28;
         const ox = Math.max(0, Math.abs(dx) - r.width / 2), oy = Math.max(0, Math.abs(dy) - r.height / 2);
-        if (Math.hypot(ox, oy) < reach) {
-          m.style.translate = (dx * 0.15).toFixed(1) + "px " + (dy * 0.2).toFixed(1) + "px";
-        } else if (m.style.translate) {
-          m.style.translate = "";
+        const d = Math.hypot(ox, oy);
+        const reach = 45;
+        let tx = 0, ty = 0, tk = 1;
+        if (d < reach) {
+          const pull = 1 - d / reach;
+          tx = Math.max(-12, Math.min(12, dx * 0.28 * (0.5 + pull)));
+          ty = Math.max(-10, Math.min(10, dy * 0.34 * (0.5 + pull)));
+          tk = 1 + 0.05 * pull;
+        }
+        s.x += (tx - s.x) * 0.2; s.y += (ty - s.y) * 0.2; s.k += (tk - s.k) * 0.2;
+        const moving = Math.abs(tx - s.x) > 0.05 || Math.abs(ty - s.y) > 0.05 || Math.abs(tk - s.k) > 0.001;
+        if (moving) {
+          busy = true;
+          el.style.translate = s.x.toFixed(2) + "px " + s.y.toFixed(2) + "px";
+          el.style.scale = s.k.toFixed(3);
+        } else if (tx === 0 && ty === 0 && el.style.translate) {
+          el.style.translate = ""; el.style.scale = ""; s.x = s.y = 0; s.k = 1;
         }
       });
+      if (busy) requestAnimationFrame(step); else running = false;
     }
+    function kick() { if (!running) { running = true; requestAnimationFrame(step); } }
     window.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch") return;
-      ex = event.clientX; ey = event.clientY;
-      if (!raf) raf = requestAnimationFrame(frame);
+      ex = event.clientX; ey = event.clientY; kick();
     }, { passive: true });
-    document.addEventListener("pointerleave", () => {
-      stages.forEach(({ tilt }) => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); tilt.style.translate = ""; });
-      $$(magSel).forEach((m) => { m.style.translate = ""; });
-    });
+    document.addEventListener("pointerleave", () => { ex = ey = -9999; kick(); });
   }
 
   let projectsRequest = null;
