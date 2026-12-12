@@ -5,8 +5,8 @@
 // features (Bingo, Polls, Tournament, downloads) always need a live
 // network round-trip and are left alone so their own "reconnect to play"
 // messaging can take over.
-const CACHE = "ollaloll-public-v40";
-const RUNTIME_CACHE = "ollaloll-public-runtime-v40";
+const CACHE = "ollaloll-public-v41";
+const RUNTIME_CACHE = "ollaloll-public-runtime-v41";
 
 const SHELL = [
   "/",
@@ -25,6 +25,9 @@ const SHELL = [
   "/report-bug",
   "/404.html",
   "/css/style.css",
+  "/assets/fonts/figtree-latin-400-normal.woff2",
+  "/assets/fonts/figtree-latin-600-normal.woff2",
+  "/assets/fonts/unbounded-latin-600-normal.woff2",
   "/js/main.js",
   "/js/i18n.js",
   "/css/skin-builder.css",
