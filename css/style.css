@@ -5027,3 +5027,20 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
   .home .hero{padding-bottom:0}
   .home .section{padding-top:0;margin-top:clamp(24px,4vw,48px)}
 }
+.home main{padding-top:0}
+@media (max-width:820px){
+  .site-header{gap:10px;align-items:center}
+  .nav{flex:1}
+  .nav-toggle{margin-left:auto}
+  .site-header .theme-toggle{margin-top:0;width:56px;height:56px}
+  .home .hero-copy{padding-top:12px}
+  .home .hero{padding-bottom:8px}
+}
+@media (max-width:480px){.site-header .theme-toggle{width:56px;height:56px}}
+@media (max-width:820px){
+  .site-header .theme-toggle{width:44px;height:44px}
+  .nav{min-height:44px}
+  .nav-panel{background:rgba(var(--bgc),.985)!important}
+  .home .hero-copy{padding-top:28px}
+}
+@media (max-width:820px){.nav-panel{background:var(--bg)!important}}
