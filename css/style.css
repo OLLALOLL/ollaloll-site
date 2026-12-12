@@ -4975,7 +4975,7 @@ button.poll-option:hover {
 body::before{display:none}
 *{text-shadow:none!important}
 .btn-primary:hover{box-shadow:none;background:#000}
-.nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.nav{box-shadow:none!important}
 [data-donate-section],.support{display:none!important}
 .card,.grid>*{box-shadow:none!important}
 .nav-links a[aria-current="page"],.lang-item[aria-current="true"],.chip[aria-pressed="true"],.tab[aria-selected="true"],.seg input:checked + span{background:#171717!important;color:#fff!important}
@@ -4994,3 +4994,5 @@ code{color:#1a5e38}
 html[data-theme="dark"] code{color:var(--violet-3)}
 .glow{background:radial-gradient(circle,rgba(0,0,0,.12),transparent 66%)}
 html[data-theme="dark"] .glow{background:radial-gradient(circle,rgba(143,214,168,.25),transparent 66%)}
+.nav,.theme-toggle,.search-toggle,.nav-toggle{background:rgba(var(--bgc),.5)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important}
+@media (max-width:820px){.nav-panel{-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}}
