@@ -775,11 +775,20 @@
     return buttons;
   }
 
+  // released (or added) in the last 14 days
+  function isNewProject(project) {
+    const d = Date.parse(project.release_date || project.created_at || "");
+    if (!Number.isFinite(d)) return false;
+    const age = Date.now() - d;
+    return age >= -86400000 && age < 14 * 86400000;
+  }
+
   function metaLine(project, type) {
     const latest = latestUpdate(project);
     return el("div", { class: "meta" }, [
       el("span", { class: "badge", text: t("type." + type) }),
       project.featured ? el("span", { class: "badge badge-featured", text: t("project.featured") }) : null,
+      isNewProject(project) ? el("span", { class: "badge badge-new", text: "New" }) : null,
       project.release_date
         ? el("time", { class: "meta-text", datetime: project.release_date, text: t("project.released", { date: formatDate(project.release_date) }) })
         : null,

@@ -34,7 +34,7 @@ for (const p of projects) {
   let desc = String(p.description || "").replace(/\s+/g, " ").trim();
   if (desc.length > 200) desc = desc.slice(0, 197).trimEnd() + "...";
   if (!desc) desc = "A Minecraft Bedrock project by OLLALOLL.";
-  const img = (p.images || []).find((u) => /^https:\/\//.test(u)) || SITE + "/assets/og.jpg";
+  const img = (p.images || []).find((u) => /^https:\/\//.test(u)) || SITE + "/assets/og-v2.jpg";
   const url = `${SITE}/p/${p.slug}`;
   const title = `${name} | OLLALOLL`;
   let html = rooted
