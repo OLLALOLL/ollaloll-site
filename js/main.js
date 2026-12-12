@@ -4204,7 +4204,7 @@
   }
 
   const stored = readStorage("lang");
-  const initial = I.languages.some((language) => language.code === stored) ? stored : "en";
+  const initial = "en"; /* English only */
   loadPack(initial).then(() => {
     lang = packs[initial] || initial === "en" ? initial : "en";
     init();
