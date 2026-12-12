@@ -1010,6 +1010,29 @@
     const filterBox = $("[data-filters]");
     let projects = null;
     let failed = false;
+
+    // grid / list switch on the Projects page (remembered per browser, grid by default)
+    if (filterBox && !$(".view-switch")) {
+      let view = "grid";
+      try { if (localStorage.getItem("projectsView") === "list") view = "list"; } catch (e) {}
+      const svgGrid = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
+      const svgList = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="5" height="5" rx="1.2"/><rect x="3.5" y="15" width="5" height="5" rx="1.2"/><path d="M12 6.5h8.5M12 17.5h8.5"/></svg>';
+      const bGrid = el("button", { type: "button", class: "view-btn", "aria-label": "Grid view", title: "Grid view", html: svgGrid });
+      const bList = el("button", { type: "button", class: "view-btn", "aria-label": "List view", title: "List view", html: svgList });
+      const sw = el("div", { class: "view-switch", role: "group", "aria-label": "Project layout" }, [bGrid, bList]);
+      const apply = () => {
+        boxes.forEach((box) => box.classList.toggle("grid--list", view === "list"));
+        bGrid.setAttribute("aria-pressed", String(view === "grid"));
+        bList.setAttribute("aria-pressed", String(view === "list"));
+      };
+      const set = (v) => { view = v; try { localStorage.setItem("projectsView", v); } catch (e) {} apply(); };
+      bGrid.addEventListener("click", () => set("grid"));
+      bList.addEventListener("click", () => set("list"));
+      const bar = el("div", { class: "projects-toolbar" });
+      filterBox.parentNode.insertBefore(bar, filterBox);
+      bar.append(filterBox, sw);
+      apply();
+    }
     let current = new URLSearchParams(location.search).get("type") || "all";
 
     function message(box, text) {
