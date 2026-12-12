@@ -5132,3 +5132,5 @@ html[data-theme="dark"] .badge-new{background:var(--violet-2);color:#0f1a13}
 .lib-more{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:600;font-size:.92rem;color:var(--violet-2);text-decoration:none}
 .lib-more::after{content:"→";transition:transform .2s ease}
 .lib-more:hover::after{transform:translateX(3px)}
+.lib-island .lib-more{display:flex;margin-top:12px}
+.lib-island:hover .lib-more::after{transform:translateX(3px)}
