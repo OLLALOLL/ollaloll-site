@@ -5017,3 +5017,8 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
 .home{--banner-h:0px}
 .home main{padding-top:calc(var(--header-h) + 8px)}
 .home .hero{padding-top:40px}
+.home main{padding-top:calc(var(--header-h) - 20px)}
+.home .hero{padding-block:0 32px;align-items:start;gap:0 40px}
+.home .hero-copy{padding-top:24px}
+@media (min-width:821px){.home .hero > .stage,.home .hero-actions-row .stage{margin-top:-30px}}
+.page-head{padding-block:clamp(16px,3vw,32px) 8px}
