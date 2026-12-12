@@ -19,7 +19,7 @@
   const LIB_IMAGES = "library-images";
   const MAX_LIB_FIELDS = 20;
   const MAX_RELATED = 10;
-  const MAX_IMAGES = 5;
+  const MAX_IMAGES = 30;
   const MAX_TAGS = 8;
   const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
   const MAX_FILE_BYTES = 50 * 1024 * 1024;
