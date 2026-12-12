@@ -575,12 +575,18 @@
       stages.forEach(({ stage, tilt }) => {
         const box = stage.getBoundingClientRect();
         if (!box.width) return;
-        const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-        const px = Math.max(-1, Math.min(1, (ex - cx) / (window.innerWidth / 2)));
-        const py = Math.max(-1, Math.min(1, (ey - cy) / (window.innerHeight / 2)));
-        tilt.style.setProperty("--rx", (-py * 18).toFixed(1) + "deg");
-        tilt.style.setProperty("--ry", (px * 28).toFixed(1) + "deg");
-        tilt.style.translate = (px * 10).toFixed(1) + "px " + (py * 8).toFixed(1) + "px";
+        const m = 60;
+        const near = ex > box.left - m && ex < box.right + m && ey > box.top - m && ey < box.bottom + m;
+        if (near) {
+          const px = Math.max(-0.5, Math.min(0.5, (ex - box.left) / box.width - 0.5));
+          const py = Math.max(-0.5, Math.min(0.5, (ey - box.top) / box.height - 0.5));
+          tilt.style.setProperty("--rx", (-py * 16).toFixed(1) + "deg");
+          tilt.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
+        } else {
+          tilt.style.setProperty("--rx", "0deg");
+          tilt.style.setProperty("--ry", "0deg");
+        }
+        tilt.style.translate = "";
       });
       $$(magSel).forEach((m) => {
         const r = m.getBoundingClientRect();
