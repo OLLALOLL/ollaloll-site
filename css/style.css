@@ -5022,3 +5022,5 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
 .home .hero-copy{padding-top:24px}
 @media (min-width:821px){.home .hero > .stage,.home .hero-actions-row .stage{margin-top:-30px}}
 .page-head{padding-block:clamp(16px,3vw,32px) 8px}
+.item-link{margin-top:auto!important}
+.item p{margin-bottom:12px}

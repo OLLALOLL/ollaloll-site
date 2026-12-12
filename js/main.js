@@ -35,7 +35,7 @@
         title: "Also a web developer",
         text: [
           "Outside Minecraft I build websites and web apps. I work in plain HTML, CSS and JavaScript, use Supabase for accounts, databases and storage, and like shipping things people can actually use. I build Discord bots too.",
-          "I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard. I also run live extras like bingo cards and tournaments, and built a daily word game called (not)WORDLE.",
+          "I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard.",
         ],
         items: [
           { title: "Genghis Tiers", text: "A PvP tier list and leaderboard with per-gamemode ratings.", url: "https://ollaloll.com/genghistiers" },
