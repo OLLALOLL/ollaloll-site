@@ -271,9 +271,15 @@
       { class: "skeleton-group", "aria-hidden": "true" },
       Array.from({ length: count || 3 }, () =>
         el("div", { class: "skeleton-card" }, [
+          el("div", { class: "skeleton-line skeleton-thumb" }),
+          el("div", { class: "skeleton-line skeleton-line-tag" }),
           el("div", { class: "skeleton-line skeleton-line-title" }),
           el("div", { class: "skeleton-line" }),
           el("div", { class: "skeleton-line skeleton-line-short" }),
+          el("div", { class: "skeleton-btns" }, [
+            el("div", { class: "skeleton-line skeleton-btn" }),
+            el("div", { class: "skeleton-line skeleton-btn" }),
+          ]),
         ])
       )
     );
@@ -815,6 +821,90 @@
     ]);
   }
 
+  // Fullscreen image viewer: arrows / swipe / Esc, pinch or double-tap to zoom.
+  function openLightbox(images, start, onChange) {
+    let i = start, zoom = 1, tx = 0, ty = 0;
+    const img = el("img", { class: "lb-img", alt: "", draggable: "false" });
+    const count = el("div", { class: "lb-count" });
+    const close = el("button", { class: "lb-btn lb-close", type: "button", "aria-label": "Close", html: icon("close") });
+    const prev = el("button", { class: "lb-btn lb-prev", type: "button", "aria-label": "Previous image", html: icon("prev") });
+    const next = el("button", { class: "lb-btn lb-next", type: "button", "aria-label": "Next image", html: icon("next") });
+    const box = el("div", { class: "lb", role: "dialog", "aria-modal": "true", "aria-label": "Image viewer" }, [img, count, close]);
+    const many = images.length > 1;
+    if (many) box.append(prev, next);
+    function apply() {
+      img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + zoom + ")";
+      img.style.cursor = zoom > 1 ? "grab" : "zoom-in";
+    }
+    function go(n) {
+      i = (n + images.length) % images.length;
+      zoom = 1; tx = 0; ty = 0; apply();
+      img.src = images[i];
+      count.textContent = many ? (i + 1) + " / " + images.length : "";
+      onChange(i);
+    }
+    function end() {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("lb-open");
+      box.classList.remove("in");
+      setTimeout(() => box.remove(), 180);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") end();
+      else if (many && e.key === "ArrowLeft") go(i - 1);
+      else if (many && e.key === "ArrowRight") go(i + 1);
+    }
+    close.addEventListener("click", end);
+    prev.addEventListener("click", () => go(i - 1));
+    next.addEventListener("click", () => go(i + 1));
+    box.addEventListener("click", (e) => { if (e.target === box) end(); });
+    img.addEventListener("dblclick", () => { zoom = zoom > 1 ? 1 : 2.5; tx = 0; ty = 0; apply(); });
+    img.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.min(5, Math.max(1, zoom * (e.deltaY < 0 ? 1.15 : 0.87)));
+      if (zoom === 1) { tx = 0; ty = 0; }
+      apply();
+    }, { passive: false });
+    // touch: one finger swipes (or pans when zoomed), two fingers pinch
+    let t0 = null, pinch = null;
+    img.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), z: zoom };
+        t0 = null;
+      } else if (e.touches.length === 1) {
+        t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx, ty };
+      }
+    }, { passive: true });
+    img.addEventListener("touchmove", (e) => {
+      if (pinch && e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        zoom = Math.min(5, Math.max(1, pinch.z * d / pinch.d));
+        if (zoom === 1) { tx = 0; ty = 0; }
+        apply();
+      } else if (t0 && zoom > 1 && e.touches.length === 1) {
+        tx = t0.tx + e.touches[0].clientX - t0.x;
+        ty = t0.ty + e.touches[0].clientY - t0.y;
+        apply();
+      }
+    }, { passive: true });
+    img.addEventListener("touchend", (e) => {
+      if (pinch) { if (e.touches.length < 2) pinch = null; return; }
+      if (!t0) return;
+      const dx = e.changedTouches[0].clientX - t0.x;
+      const dy = e.changedTouches[0].clientY - t0.y;
+      t0 = null;
+      if (zoom > 1) return;
+      if (many && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(i + (dx < 0 ? 1 : -1));
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) end();
+    }, { passive: true });
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("lb-open");
+    document.body.append(box);
+    go(start);
+    requestAnimationFrame(() => box.classList.add("in"));
+    close.focus();
+  }
+
   function gallery(images, name) {
     let index = 0;
     const mainBg = el("img", { alt: "", "aria-hidden": "true", class: "img-blur-bg" });
@@ -852,6 +942,8 @@
       }, { passive: true });
     }
     thumbs.forEach((button, n) => button.addEventListener("click", () => show(n)));
+    main.addEventListener("click", () => openLightbox(images, index, (i) => show(i)));
+    main.style.cursor = "zoom-in";
 
     const root = el(
       "div",
@@ -935,7 +1027,8 @@
   function initProjectPage() {
     const root = $("[data-project-view]");
     if (!root) return;
-    const slug = new URLSearchParams(location.search).get("p");
+    const pathSlug = (location.pathname.match(/^\/p\/([^\/]+)/) || [])[1];
+    const slug = new URLSearchParams(location.search).get("p") || (pathSlug ? decodeURIComponent(pathSlug) : null);
     let project = null;
     let state = "loading";
 
@@ -943,7 +1036,7 @@
       document.title = brand(name + " | OLLALOLL");
       const meta = $("meta[name=description]");
       if (meta) meta.setAttribute("content", description);
-      const url = (S.siteUrl || location.origin) + "/project?p=" + encodeURIComponent(slug);
+      const url = (S.siteUrl || location.origin) + "/p/" + encodeURIComponent(slug);
       let canonical = $("link[rel=canonical]");
       if (!canonical) {
         canonical = el("link", { rel: "canonical" });
@@ -969,7 +1062,7 @@
       const buttons = actionButtons(project);
       const copyBtn = el("button", { class: "btn btn-ghost btn-small", type: "button", text: "Copy link" });
       copyBtn.addEventListener("click", () => {
-        const url = location.origin + "/project?p=" + encodeURIComponent(project.slug);
+        const url = "https://ollaloll.com/p/" + encodeURIComponent(project.slug);
         const done = () => {
           copyBtn.textContent = "Link copied";
           setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1800);
@@ -2081,31 +2174,13 @@
   // take restoration over manually: save scroll position per URL as the
   // user scrolls/leaves, and on load, poll until the page has grown tall
   // enough to actually hold that position before jumping to it.
+  // Every page opens at the top (no remembered scroll position).
   function initScrollRestore() {
     try {
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      Object.keys(localStorage).forEach((k) => { if (k.indexOf("scrollpos:") === 0) localStorage.removeItem(k); });
     } catch (error) {}
-
-    const key = "scrollpos:" + location.pathname + location.search;
-    const saveNow = () => writeStorage(key, Math.round(window.scrollY));
-
-    window.addEventListener("scroll", debounce(saveNow, 150), { passive: true });
-    window.addEventListener("pagehide", saveNow);
-
-    const raw = readStorage(key);
-    const target = raw == null ? NaN : parseFloat(raw);
-    if (!Number.isFinite(target) || target <= 0) return;
-
-    const deadline = Date.now() + 1500;
-    function attempt() {
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (maxScroll >= target - 2 || Date.now() > deadline) {
-        window.scrollTo(0, Math.min(target, maxScroll));
-        return;
-      }
-      requestAnimationFrame(attempt);
-    }
-    requestAnimationFrame(attempt);
+    window.scrollTo(0, 0);
   }
 
   // sw.js caches pages + the Project/Dictionary/Library data for offline
@@ -2286,6 +2361,12 @@
     apply(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  // follow the phone/computer setting until the person picks a theme themselves
+  try {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onSys = function (e) { if (!get()) apply(e.matches ? "dark" : "light"); };
+    if (mq.addEventListener) mq.addEventListener("change", onSys); else if (mq.addListener) mq.addListener(onSys);
+  } catch (e) {}
 })();
 
 
