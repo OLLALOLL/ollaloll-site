@@ -567,7 +567,6 @@
   }
 
   function initStage() {
-    if (reduceMotion) return;
     const stages = $$("[data-stage]").map((stage) => ({ stage, tilt: $(".tilt", stage) })).filter((s) => s.tilt);
     const magSel = ".btn, .nav-links a, .nav-toggle, .theme-toggle, .brand, .text-link, .chip, .tab";
     let raf = 0, ex = 0, ey = 0;
@@ -4193,9 +4192,9 @@
     hideOrLink($$("[data-donate]"), donate.url);
     hideOrLink($$("[data-discord-server]"), discord.server);
 
+    try { initStage(); } catch (e) {}
     initNav();
     initSwitchers();
-    initStage();
     initTabs();
     initSelects();
     initForm();
