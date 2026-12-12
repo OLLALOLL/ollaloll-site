@@ -1,0 +1,21 @@
+# Fixed pages for sitemap.xml (project pages are added automatically)
+/
+/projects
+/about
+/contact
+/report-bug
+/geo
+/tools/skin
+/tools/convert
+/tools/uuid
+/tools/loot
+/tools/recipe
+/tools/trades
+/tools
+/library
+/library/people/
+/library/projects/
+/library/teams/
+/library/techniques/
+/dictionary
+/quotes
