@@ -5105,3 +5105,8 @@ body.lb-open{overflow:hidden}
 .lb-next{right:12px;top:50%;transform:translateY(-50%)}
 .lb-count{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:.85rem}
 .lb-count:empty{display:none}
+
+/* light/dark circular reveal (View Transitions) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}

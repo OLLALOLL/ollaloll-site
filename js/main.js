@@ -2351,8 +2351,23 @@
     b.addEventListener("click", function () {
       var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       var root = document.documentElement;
+      var save = function () { apply(t); try { localStorage.setItem("theme", t); } catch (e) {} };
+      if (document.startViewTransition) {
+        // circular reveal growing out of the button
+        var r = b.getBoundingClientRect();
+        var x = r.left + r.width / 2, y = r.top + r.height / 2;
+        var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        var tr = document.startViewTransition(save);
+        tr.ready.then(function () {
+          root.animate(
+            { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + rad + "px at " + x + "px " + y + "px)"] },
+            { duration: 500, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+          );
+        }).catch(function () {});
+        return;
+      }
       root.classList.add("theme-anim");
-      apply(t); try { localStorage.setItem("theme", t); } catch (e) {}
+      save();
       clearTimeout(window.__themeAnim);
       window.__themeAnim = setTimeout(function () { root.classList.remove("theme-anim"); }, 400);
     });
