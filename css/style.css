@@ -5271,3 +5271,6 @@ html[data-theme="dark"] .badge-featured{color:#141414}
 .chip-tag{display:inline-flex;align-items:center;gap:8px;background:var(--violet-2)!important;color:#fff!important;border-color:transparent!important}
 html[data-theme="dark"] .chip-tag{color:#0f1a13!important}
 .chip-x{font-size:1.1em;line-height:1;opacity:.85}
+
+/* safety net notice */
+.stale-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(1120px,calc(100% - 32px));margin:12px auto 0;padding:12px 16px;border:1px solid rgba(214,150,40,.45);border-radius:16px;background:rgba(214,150,40,.14);color:var(--ink);font-weight:500}
