@@ -4989,3 +4989,4 @@ html[data-theme="dark"] .brand svg path{fill:rgba(255,255,255,.1);stroke:#ececec
 .theme-toggle .i-sun{display:none}
 html[data-theme="dark"] .theme-toggle .i-sun{display:block}
 html[data-theme="dark"] .theme-toggle .i-moon{display:none}
+.btn,.nav-links a,.nav-toggle,.theme-toggle,.brand,.text-link,.chip,.tab{transition:translate .25s cubic-bezier(.2,.8,.2,1),background .2s,color .2s,border-color .2s}

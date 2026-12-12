@@ -8,17 +8,13 @@ I'm OLLALOLL, a Minecraft Bedrock developer. I make texture packs, addons and sc
 
 Minecraft isn't only what I build for, it's what I do: PvP (fast fights, kits and arenas — I also built a PvP tier list around it), redstone (farms, hidden doors, clocks and contraptions), trapping, and commands (command blocks, selectors and execute chains — a lot of my addon ideas start here).
 
-Outside Minecraft I build websites and web apps in plain HTML, CSS and JavaScript, usually with a Supabase backend, and I build Discord bots too. I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard (ollaloll.com/genghistiers). I also built Beaver Transceiver, a mobile-first group chat app (ollaloll.com/beaver), and run live extras like bingo cards, tournaments and a daily word game called (not)WORDLE (ollaloll.com/extras).
+Outside Minecraft I build websites and web apps in plain HTML, CSS and JavaScript, usually with a Supabase backend, and I build Discord bots too. I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard (ollaloll.com/genghistiers). I also built Beaver Transceiver, a mobile-first group chat app (ollaloll.com/beaver).
 
 ## Pages
 
 - [Home](https://ollaloll.com/)
 - [Projects](https://ollaloll.com/projects): full list of published texture packs, addons and scripts, with install instructions
 - [About](https://ollaloll.com/about)
-- [Extras](https://ollaloll.com/extras): daily (not)WORDLE game and live events
-- [Dictionary](https://ollaloll.com/dictionary): community slang dictionary
-- [Quotes](https://ollaloll.com/quotes): quote library
-- [Library](https://ollaloll.com/library): knowledge library
 - [Tools](https://ollaloll.com/tools): index of all free in-browser Minecraft Bedrock tools
 - [Skin Pack Builder](https://ollaloll.com/tools/skin): free in-browser tool that turns PNG skins into a Minecraft Bedrock skin pack (.mcpack)
 - [JPEG to PNG Converter](https://ollaloll.com/tools/convert): free in-browser tool that converts JPEG (and WebP, GIF, BMP) images to PNG; nothing is uploaded

@@ -1,12 +1,15 @@
 {
   "name": "OLLALOLL",
   "short_name": "OLLALOLL",
-  "description": "Minecraft Bedrock projects, dictionary, quotes, knowledge library and live extras by OLLALOLL.",
+  "description": "Minecraft Bedrock addons, texture packs and scripts by OLLALOLL.",
   "start_url": "/",
   "scope": "/",
   "id": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#0d0a1a",
   "theme_color": "#0d0a1a",
@@ -32,21 +35,15 @@
   ],
   "shortcuts": [
     {
-      "name": "(not)WORDLE",
-      "short_name": "WORDLE",
-      "url": "/notwordle",
-      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
       "name": "Projects",
       "url": "/projects",
-      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Knowledge Library",
-      "short_name": "Library",
-      "url": "/library",
-      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

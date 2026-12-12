@@ -40,7 +40,6 @@
         items: [
           { title: "Genghis Tiers", text: "A PvP tier list and leaderboard with per-gamemode ratings.", url: "https://ollaloll.com/genghistiers" },
           { title: "Beaver Transceiver", text: "A mobile-first, Discord-like group chat app with accounts, friends and realtime DMs.", url: "https://ollaloll.com/beaver" },
-          { title: "Extras", text: "Active bingo cards, tournaments and other live extras — including the daily (not)WORDLE word game.", url: "https://ollaloll.com/extras" },
         ],
       },
     },
@@ -568,19 +567,43 @@
   }
 
   function initStage() {
-    const stage = $("[data-stage]");
-    const tilt = stage && $(".tilt", stage);
-    if (!tilt || reduceMotion) return;
-    stage.addEventListener("pointermove", (event) => {
-      const box = stage.getBoundingClientRect();
-      const px = (event.clientX - box.left) / box.width - 0.5;
-      const py = (event.clientY - box.top) / box.height - 0.5;
-      tilt.style.setProperty("--rx", (-py * 16).toFixed(1) + "deg");
-      tilt.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
-    });
-    stage.addEventListener("pointerleave", () => {
-      tilt.style.setProperty("--rx", "0deg");
-      tilt.style.setProperty("--ry", "0deg");
+    if (reduceMotion) return;
+    const stages = $$("[data-stage]").map((stage) => ({ stage, tilt: $(".tilt", stage) })).filter((s) => s.tilt);
+    const magSel = ".btn, .nav-links a, .nav-toggle, .theme-toggle, .brand, .text-link, .chip, .tab";
+    let raf = 0, ex = 0, ey = 0;
+    function frame() {
+      raf = 0;
+      stages.forEach(({ stage, tilt }) => {
+        const box = stage.getBoundingClientRect();
+        if (!box.width) return;
+        const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+        const px = Math.max(-1, Math.min(1, (ex - cx) / (window.innerWidth / 2)));
+        const py = Math.max(-1, Math.min(1, (ey - cy) / (window.innerHeight / 2)));
+        tilt.style.setProperty("--rx", (-py * 18).toFixed(1) + "deg");
+        tilt.style.setProperty("--ry", (px * 28).toFixed(1) + "deg");
+      });
+      $$(magSel).forEach((m) => {
+        const r = m.getBoundingClientRect();
+        if (!r.width) return;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const dx = ex - cx, dy = ey - cy;
+        const reach = 60;
+        const ox = Math.max(0, Math.abs(dx) - r.width / 2), oy = Math.max(0, Math.abs(dy) - r.height / 2);
+        if (Math.hypot(ox, oy) < reach) {
+          m.style.translate = (dx * 0.25).toFixed(1) + "px " + (dy * 0.35).toFixed(1) + "px";
+        } else if (m.style.translate) {
+          m.style.translate = "";
+        }
+      });
+    }
+    window.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      ex = event.clientX; ey = event.clientY;
+      if (!raf) raf = requestAnimationFrame(frame);
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => {
+      stages.forEach(({ tilt }) => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); });
+      $$(magSel).forEach((m) => { m.style.translate = ""; });
     });
   }
 
