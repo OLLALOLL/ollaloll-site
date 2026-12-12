@@ -1,11 +1,11 @@
 :root {
   --t: 0, 0, 0;
-  --bgc: 232, 220, 196;
+  --bgc: 214, 199, 166;
   color-scheme: light;
 
-  --bg: #e8dcc4;
+  --bg: #d6c7a6;
   --ink: #2a2519;
-  --muted: #6e6350;
+  --muted: #5a4f3c;
   --line: rgba(var(--t), 0.1);
   --glass: rgba(var(--t), 0.045);
   --glass-strong: rgba(var(--t), 0.08);
@@ -370,7 +370,7 @@ p {
 .nav-dot::before,
 .card-live-dot::before {
   background: #ef4444;
-  box-shadow: 0 0 0 2px var(--bg, #e8dcc4), 0 0 6px 1px rgba(239, 68, 68, .75);
+  box-shadow: 0 0 0 2px var(--bg, #d6c7a6), 0 0 6px 1px rgba(239, 68, 68, .75);
 }
 
 .nav-dot::after,
@@ -1887,7 +1887,7 @@ code {
   content: "";
   width: 6px;
   height: 12px;
-  border: solid #e8dcc4;
+  border: solid #d6c7a6;
   border-width: 0 3px 3px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }
@@ -3027,7 +3027,7 @@ a.link-row:hover {
   top: 2px;
   width: 6px;
   height: 12px;
-  border: solid #e8dcc4;
+  border: solid #d6c7a6;
   border-width: 0 3px 3px 0;
   transform: rotate(45deg);
 }
@@ -4964,7 +4964,7 @@ button.poll-option:hover {
 }
 
 /* ===== Simple look: flat, light, neutral ===== */
-:root{--grad:#171717;--glass:#f1e8d4;--glass-strong:#dccfb2}
+:root{--grad:#171717;--glass:#e3d7ba;--glass-strong:#cbbb95}
 body::before{display:none}
 *{text-shadow:none!important}
 .btn-primary:hover{box-shadow:none;background:#000}

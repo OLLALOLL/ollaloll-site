@@ -4222,7 +4222,7 @@
 /* Light / dark theme toggle */
 (function () {
   function get() { try { return localStorage.getItem("theme"); } catch (e) { return null; } }
-  function apply(t) { document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "dark" ? "#141414" : "#e8dcc4"); }
+  function apply(t) { document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "dark" ? "#141414" : "#d6c7a6"); }
   function init() {
     var header = document.querySelector(".site-header");
     if (!header || header.querySelector(".theme-toggle")) return;
