@@ -18,12 +18,12 @@
         text: [
           "I'm OLLALOLL, a Minecraft Bedrock developer. I make texture packs, addons and scripts, and most of my time goes into the Script API, where a bit of JavaScript can change how an entire server plays.",
           "My OLLA series covers what servers actually need and other small quality-of-life packs. I care about commands that feel native, menus that are quick to use, and code that is easy to fix when Bedrock changes under it.",
-          "Everything I've released publicly lives on the Projects page.",
+          "Over 130,000 people have downloaded my addons. Everything I've released publicly lives on the Projects page.",
         ],
       },
       obsessions: {
-        title: "Minecraft...",
-        text: ["Minecraft isn't only what I build for, it's what I do. If there's a fight to win, a machine to figure out or a clever trick to pull off, I'm in."],
+        title: "What I'm into",
+        text: ["Minecraft isn't only what I build for, it's what I play. If there's a fight to win, a machine to figure out or a clever trick to pull off, I'm in."],
         items: [
           { title: "PvP", text: "Fast fights, tight combos, kits and arenas. I love the mechanics people argue about, which is why I ended up building a tier list around them." },
           { title: "Redstone", text: "Farms, hidden doors, clocks and contraptions. Redstone is programming with blocks, and I never get tired of a clean, compact build." },
