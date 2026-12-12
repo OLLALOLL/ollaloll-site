@@ -5150,3 +5150,48 @@ html[data-theme="dark"] .badge-featured{color:#141414}
 .card-clickable .card-actions,.card-clickable .dots{position:relative;z-index:2}
 .card-title-link:focus-visible{outline:none}
 .card-clickable:has(.card-title-link:focus-visible){outline:2px solid var(--violet-2);outline-offset:3px}
+
+/* ===== Home page refresh ===== */
+.home .hero{position:relative;isolation:isolate}
+.home .hero::before{content:"";position:absolute;inset:-40px 0 0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(var(--t),.09) 1.2px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 70% 40%,#000 0,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 70% 40%,#000 0,transparent 75%)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 14px 6px 10px;border:1px solid rgba(var(--t),.12);border-radius:999px;background:rgba(var(--bgc),.55);font-size:.86rem;font-weight:600;color:var(--muted);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero-dot{width:8px;height:8px;border-radius:50%;background:var(--violet-3);box-shadow:0 0 0 4px rgba(46,154,92,.18);animation:herodot 2.4s ease-in-out infinite}
+@keyframes herodot{50%{box-shadow:0 0 0 7px rgba(46,154,92,0)}}
+.home .hero h1{letter-spacing:-.02em}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.hero-stats li{display:flex;align-items:baseline;gap:7px;padding:10px 16px;border:1px solid rgba(var(--t),.1);border-radius:16px;background:rgba(var(--bgc),.5)}
+.hero-stats strong{font-size:1.35rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero-stats span{font-size:.9rem;color:var(--muted)}
+
+/* What I make: cards instead of rows */
+.home .makes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border:0}
+.home .make{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--glass);text-decoration:none;color:inherit;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.home .make:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.12);border-color:rgba(var(--t),.2)}
+.home .make-title{display:flex;flex-direction:column;align-items:flex-start;gap:14px;font-size:1.2rem;font-weight:700}
+.home .make-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(46,154,92,.14);color:var(--violet-2)}
+.home .make-icon svg{width:24px;height:24px}
+.home .make p{margin:0;color:var(--muted);flex:1}
+.home .make-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:4px;padding-top:14px;border-top:1px solid rgba(var(--t),.08)}
+.home .make-count{font-size:.88rem;color:var(--muted)}
+.home .make-count:empty{display:none}
+.home .make-cta{font-weight:600;color:var(--violet-2);text-decoration:none}
+.home .make-cta::after{content:" →"}
+.home .section{padding-block:0;margin-top:clamp(44px,6vw,72px)}
+.home main > .section:last-child{margin-bottom:clamp(44px,6vw,72px)}
+
+/* bottom call to action */
+.home-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(24px,4vw,40px);border-radius:28px;background:var(--grad);color:var(--bg)}
+.home-cta h2{margin:0 0 6px;color:inherit;font-size:clamp(1.4rem,3vw,1.9rem)}
+.home-cta p{margin:0;opacity:.75}
+.home-cta-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-cta .btn-primary{background:var(--bg)!important;color:var(--ink)!important;border-color:transparent!important}
+.home-cta .btn-ghost{background:transparent!important;color:var(--bg)!important;border-color:rgba(var(--bgc),.35)!important}
+.home-cta .btn-ghost:hover{background:rgba(var(--bgc),.12)}
+
+@media (max-width:820px){
+  .home .makes{grid-template-columns:1fr}
+  .hero-stats li{padding:8px 12px}
+  .hero-stats strong{font-size:1.15rem}
+}

@@ -556,13 +556,43 @@
         ...merged("what").map((item) => {
           const type = TYPES.includes(item.type) ? item.type : "addon";
           return el("a", { class: "make", href: "/projects?type=" + type }, [
-            el("span", { class: "make-title" }, [el("span", { html: icon(type) }), el("span", { text: item.title || t("types." + type) })]),
+            el("span", { class: "make-title" }, [el("span", { class: "make-icon", html: icon(type) }), el("span", { text: item.title || t("types." + type) })]),
             el("p", { text: item.text || "" }),
-            el("span", { class: "make-cta", text: t("see." + type) }),
+            el("span", { class: "make-foot" }, [
+              el("span", { class: "make-count", "data-make-count": type }),
+              el("span", { class: "make-cta", text: t("see." + type) }),
+            ]),
           ]);
         })
       )
     );
+  }
+
+  // live project numbers on the home page (hero stats + "What I make" cards)
+  function initHomeStats() {
+    const stats = $("[data-home-stats]");
+    const counts = $$("[data-make-count]");
+    if (!stats && !counts.length) return;
+    loadProjects()
+      .then((rows) => {
+        rows = (rows || []).filter((p) => !p.is_draft);
+        if (!rows.length) return;
+        const by = { all: rows.length };
+        rows.forEach((p) => { by[p.type] = (by[p.type] || 0) + 1; });
+        if (stats) {
+          $$("[data-stat]", stats).forEach((n) => {
+            const v = by[n.dataset.stat] || 0;
+            n.textContent = v;
+            if (!v && n.dataset.stat !== "all") n.closest("li").hidden = true;
+          });
+          stats.hidden = false;
+        }
+        $$("[data-make-count]").forEach((n) => {
+          const v = by[n.dataset.makeCount] || 0;
+          n.textContent = v + (v === 1 ? " project" : " projects");
+        });
+      })
+      .catch(() => {});
   }
 
   function initStage() {
@@ -1014,6 +1044,10 @@
         if (!projects) return box.replaceChildren(skeletonBlock(parseInt(box.dataset.limit || "0", 10) || 3));
         const limit = parseInt(box.dataset.limit || "0", 10);
         let list = filterBox && current !== "all" ? projects.filter((p) => p.type === current) : projects;
+        if (box.dataset.sort === "newest") {
+          const when = (p) => Date.parse(p.release_date || p.created_at || "") || 0;
+          list = list.slice().sort((a, b) => when(b) - when(a));
+        }
         if (limit) list = list.slice(0, limit);
         if (!list.length) return message(box, projects.length ? t("projects.noneCategory") : t("projects.none"));
         box.replaceChildren(...list.map(projectCard));
@@ -3236,7 +3270,7 @@
     initOfflineBanner();
     initScrollRestore();
 
-    renderers.push(renderLinks, renderMakes, renderAbout);
+    renderers.push(renderLinks, renderMakes, renderAbout, initHomeStats);
     applyStatic();
     renderers.forEach((render) => render());
   }
