@@ -5244,3 +5244,8 @@ html[data-theme="dark"] .badge-featured{color:#141414}
   .grid--list .card > .card-actions,.grid--list .card > .tags{grid-column:1 / -1}
   .grid--list .card .tags{display:none}
 }
+
+/* list view: square pictures (same shape as CurseForge icons) */
+.grid--list .card{grid-template-columns:160px 1fr}
+.grid--list .card > .thumb{aspect-ratio:1/1;width:100%;height:auto;min-height:0;align-self:start}
+@media (max-width:640px){.grid--list .card{grid-template-columns:110px 1fr}}
