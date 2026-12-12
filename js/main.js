@@ -2279,7 +2279,7 @@
       root.classList.add("theme-anim");
       apply(t); try { localStorage.setItem("theme", t); } catch (e) {}
       clearTimeout(window.__themeAnim);
-      window.__themeAnim = setTimeout(function () { root.classList.remove("theme-anim"); }, 700);
+      window.__themeAnim = setTimeout(function () { root.classList.remove("theme-anim"); }, 400);
     });
     var lang = header.querySelector(".lang");
     header.insertBefore(b, lang);
