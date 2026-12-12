@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;600&display=swap">
-  <script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script><link rel="stylesheet" href="css/style.css?v=64">
+  <script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script><link rel="stylesheet" href="css/style.css?v=65">
 </head>
 <body class="home">
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -101,7 +101,12 @@
         <p class="hero-eyebrow"><span class="hero-dot" aria-hidden="true"></span>Minecraft Bedrock developer</p>
         <h1 data-site="name">OLLALOLL</h1>
         <p class="lead" data-site="tagline">Texture packs, addons and scripts for Minecraft Bedrock Edition.</p>
-        <p class="hero-intro" data-site="intro">OLLALOLL is a Minecraft Bedrock developer. Browse my public projects, read the install guide, or send me a message.</p>
+        <ul class="hero-stats" data-home-stats hidden>
+          <li><strong data-stat="all">0</strong><span>projects</span></li>
+          <li><strong data-stat="addon">0</strong><span>addons</span></li>
+          <li><strong data-stat="texturepack">0</strong><span>texture packs</span></li>
+          <li><strong data-stat="script">0</strong><span>scripts</span></li>
+        </ul>
         <div class="hero-actions-row">
           <div class="hero-actions">
             <a class="btn btn-primary" href="/projects" data-i18n="hero.browse">Browse projects</a>
@@ -128,12 +133,6 @@
             </div>
           </div>
         </div>
-        <ul class="hero-stats" data-home-stats hidden>
-          <li><strong data-stat="all">0</strong><span>projects</span></li>
-          <li><strong data-stat="addon">0</strong><span>addons</span></li>
-          <li><strong data-stat="texturepack">0</strong><span>texture packs</span></li>
-          <li><strong data-stat="script">0</strong><span>scripts</span></li>
-        </ul>
       </div>
       <div class="stage" data-stage aria-hidden="true">
         <div class="glow"></div>
