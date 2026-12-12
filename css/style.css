@@ -5199,3 +5199,4 @@ html[data-theme="dark"] .badge-featured{color:#141414}
 .grid > .skeleton-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px}
 .grid > .skeleton-group .skeleton-card{padding:16px 16px 20px;border:1px solid var(--line);border-radius:24px;background:var(--glass)}
 .grid > .skeleton-group .skeleton-thumb{height:180px}
+.home .hero-stats{margin:18px 0 26px}
