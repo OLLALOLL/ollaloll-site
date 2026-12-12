@@ -5274,3 +5274,18 @@ html[data-theme="dark"] .chip-tag{color:#0f1a13!important}
 
 /* safety net notice */
 .stale-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(1120px,calc(100% - 32px));margin:12px auto 0;padding:12px 16px;border:1px solid rgba(214,150,40,.45);border-radius:16px;background:rgba(214,150,40,.14);color:var(--ink);font-weight:500}
+
+/* ===== One look everywhere ===== */
+/* every clickable card lifts the same way */
+.tl-card,.lib-island,.dict-term,.quote-card:not(.quote-page){background:var(--glass);border:1px solid var(--line);border-radius:24px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.tl-card:hover,.tl-card:focus-visible,.lib-island:hover,.dict-term:hover,.quote-card:not(.quote-page):hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.12);border-color:rgba(var(--t),.2);background:var(--glass)}
+/* card titles use the same font as project cards */
+.tl-t,.lib-island h2,.lib-island h3,.lib-island-name{font-family:var(--font-body);font-weight:700;color:var(--ink)}
+.tl-t{font-size:1.12rem}
+.tl-ic{background:rgba(46,154,92,.14);color:var(--violet-2)}
+.tl-go{color:var(--violet-2);font-weight:600}
+/* loading placeholders outside the project grid are simple text lines */
+.skeleton-group:not(.grid > .skeleton-group) .skeleton-thumb,
+.skeleton-group:not(.grid > .skeleton-group) .skeleton-btns,
+.skeleton-group:not(.grid > .skeleton-group) .skeleton-line-tag{display:none}
+.skeleton-group:not(.grid > .skeleton-group) .skeleton-card{padding:20px;border:1px solid var(--line);border-radius:24px;background:var(--glass);gap:10px}
