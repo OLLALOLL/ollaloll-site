@@ -818,12 +818,11 @@
 
     const link = "/project?p=" + encodeURIComponent(project.slug);
     const buttons = actionButtons(project);
-    buttons.push(el("a", { class: "btn btn-ghost btn-small", href: link, text: t("project.details") }));
 
-    return el("article", { class: "card" }, [
+    return el("article", { class: "card card-clickable" }, [
       thumb,
       metaLine(project, type),
-      el("h3", {}, el("a", { href: link, text: project.name })),
+      el("h3", {}, el("a", { class: "card-title-link", href: link, text: project.name })),
       el("p", { class: "card-desc", text: project.description || "" }),
       project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", { text: tag }))) : null,
       el("div", { class: "card-actions" }, buttons),

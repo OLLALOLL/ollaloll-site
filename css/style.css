@@ -5142,3 +5142,11 @@ html[data-theme="dark"] .badge-new{background:var(--violet-2);color:#0f1a13}
 
 /* Featured badge readable in dark mode */
 html[data-theme="dark"] .badge-featured{color:#141414}
+
+/* whole project card clickable (title link stretched over the card) */
+.card-clickable{position:relative;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.card-clickable:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.14);border-color:rgba(var(--t),.18)}
+.card-title-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.card-clickable .card-actions,.card-clickable .dots{position:relative;z-index:2}
+.card-title-link:focus-visible{outline:none}
+.card-clickable:has(.card-title-link:focus-visible){outline:2px solid var(--violet-2);outline-offset:3px}
