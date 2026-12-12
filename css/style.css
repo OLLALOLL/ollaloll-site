@@ -5044,3 +5044,9 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
   .home .hero-copy{padding-top:28px}
 }
 @media (max-width:820px){.nav-panel{background:var(--bg)!important}}
+.gallery-btn{z-index:5;width:48px;height:48px;background:rgba(var(--bgc),.85);box-shadow:0 2px 10px rgba(0,0,0,.25);touch-action:manipulation}
+.gallery-btn:active{transform:translateY(-50%) scale(.94)}
+.gallery-thumb{border-radius:12px;border-width:3px;background:var(--glass);opacity:.7;transition:opacity .2s,border-color .2s}
+.gallery-thumb img{object-fit:cover;display:block}
+.gallery-thumb[aria-current="true"]{border-color:var(--ink);opacity:1}
+.gallery-stage{touch-action:pan-y}
