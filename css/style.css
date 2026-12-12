@@ -5123,3 +5123,7 @@ html.theme-instant,html.theme-instant *,html.theme-instant *::before,html.theme-
 .suggest-label{margin:0 0 10px;color:var(--muted);font-size:.95rem}
 .suggest-list{display:flex;flex-wrap:wrap;gap:10px}
 .empty .suggest{margin:16px 0 18px}
+
+/* New badge */
+.badge-new{background:var(--violet-2);color:#fff;letter-spacing:.02em}
+html[data-theme="dark"] .badge-new{background:var(--violet-2);color:#0f1a13}
