@@ -771,7 +771,7 @@
           download: isFile ? project.file_name || true : false,
           rel: "noopener",
         },
-        [el("span", { html: icon("download") }), el("span", { text: project.download_label || t("project.download") })]
+        [el("span", { html: icon("download") }), el("span", { text: t("project.download") })]
       );
       button.addEventListener("click", () => trackDownload(project));
       buttons.push(button);
@@ -826,7 +826,7 @@
 
     const link = "/project?p=" + encodeURIComponent(project.slug);
     const buttons = actionButtons(project);
-    buttons.push(el("a", { class: "text-link", href: link, text: t("project.details") }));
+    buttons.push(el("a", { class: "btn btn-ghost btn-small", href: link, text: t("project.details") }));
 
     return el("article", { class: "card" }, [
       thumb,
