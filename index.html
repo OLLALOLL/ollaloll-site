@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;600&display=swap">
-  <script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script><link rel="stylesheet" href="css/style.css?v=60">
+  <script>try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script><link rel="stylesheet" href="css/style.css?v=62">
 </head>
 <body class="home">
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -98,6 +98,7 @@
   <main id="main">
     <section class="wrap hero">
       <div class="hero-copy">
+        <p class="hero-eyebrow"><span class="hero-dot" aria-hidden="true"></span>Minecraft Bedrock developer</p>
         <h1 data-site="name">OLLALOLL</h1>
         <p class="lead" data-site="tagline">Texture packs, addons and scripts for Minecraft Bedrock Edition.</p>
         <p class="hero-intro" data-site="intro">OLLALOLL is a Minecraft Bedrock developer. Browse my public projects, read the install guide, or send me a message.</p>
@@ -127,6 +128,12 @@
             </div>
           </div>
         </div>
+        <ul class="hero-stats" data-home-stats hidden>
+          <li><strong data-stat="all">0</strong><span>projects</span></li>
+          <li><strong data-stat="addon">0</strong><span>addons</span></li>
+          <li><strong data-stat="texturepack">0</strong><span>texture packs</span></li>
+          <li><strong data-stat="script">0</strong><span>scripts</span></li>
+        </ul>
       </div>
       <div class="stage" data-stage aria-hidden="true">
         <div class="glow"></div>
@@ -167,12 +174,25 @@
     <section class="wrap section" aria-labelledby="latest-title">
       <div class="section-head">
         <div>
-          <h2 id="latest-title" data-i18n="home.projects">Projects</h2>
-          <p data-i18n="home.latest">A few of my public releases.</p>
+          <h2 id="latest-title">Latest projects</h2>
+          <p>The newest things I've put out.</p>
         </div>
         <a class="text-link" href="/projects" data-i18n="home.all">See all projects</a>
       </div>
-      <div class="grid" data-projects data-limit="3"></div>
+      <div class="grid" data-projects data-limit="3" data-sort="newest"></div>
+    </section>
+
+    <section class="wrap section home-cta-wrap">
+      <div class="home-cta">
+        <div>
+          <h2>Got an idea or found a bug?</h2>
+          <p>Send me a message or report it, I read everything.</p>
+        </div>
+        <div class="home-cta-actions">
+          <a class="btn btn-primary" href="/contact">Contact me</a>
+          <a class="btn btn-ghost" href="/report-bug">Report a bug</a>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -197,6 +217,6 @@
     </div>
   </footer>
   <script src="js/i18n.js"></script>
-  <script src="js/main.js?v=35"></script>
+  <script src="js/main.js?v=36"></script>
 </body>
 </html>
