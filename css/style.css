@@ -4990,3 +4990,7 @@ html[data-theme="dark"] .brand svg path{fill:rgba(255,255,255,.1);stroke:#ececec
 html[data-theme="dark"] .theme-toggle .i-sun{display:block}
 html[data-theme="dark"] .theme-toggle .i-moon{display:none}
 .btn,.nav-links a,.nav-toggle,.theme-toggle,.brand,.text-link,.chip,.tab{transition:translate .25s cubic-bezier(.2,.8,.2,1),background .2s,color .2s,border-color .2s}
+code{color:#1a5e38}
+html[data-theme="dark"] code{color:var(--violet-3)}
+.glow{background:radial-gradient(circle,rgba(0,0,0,.12),transparent 66%)}
+html[data-theme="dark"] .glow{background:radial-gradient(circle,rgba(143,214,168,.25),transparent 66%)}
