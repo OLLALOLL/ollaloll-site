@@ -2356,12 +2356,18 @@
         // circular reveal growing out of the button
         var r = b.getBoundingClientRect();
         var x = r.left + r.width / 2, y = r.top + r.height / 2;
-        var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        // phones: the snapshot can be taller than innerHeight (address bar), so size the circle off the biggest height
+        var h = Math.max(window.innerHeight, document.documentElement.clientHeight, (window.visualViewport && window.visualViewport.height) || 0, screen.height || 0);
+        var w = Math.max(window.innerWidth, document.documentElement.clientWidth);
+        var rad = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 40;
+        // no CSS transitions while switching, or things keep fading after the circle ends
+        root.classList.add("theme-instant");
         var tr = document.startViewTransition(save);
+        tr.finished.finally(function () { root.classList.remove("theme-instant"); });
         tr.ready.then(function () {
           root.animate(
             { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + rad + "px at " + x + "px " + y + "px)"] },
-            { duration: 500, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+            { duration: 550, easing: "cubic-bezier(.45,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
           );
         }).catch(function () {});
         return;
