@@ -4281,7 +4281,7 @@
   function set(p, anim) {
     ind.style.transition = anim ? "transform .25s ease, opacity .25s ease" : "none";
     ind.style.transform = "translate(-50%," + (p - 56) + "px)";
-    var sv = ind.firstChild; if (sv && !ind.classList.contains("spin")) sv.style.transform = "rotate(" + (p * 4) + "deg)";
+    
     ind.style.opacity = Math.min(1, p / 50);
   }
   window.addEventListener("touchstart", function (e) {
@@ -4302,7 +4302,6 @@
     if (pull >= TRIG * 0.85) {
       busy = true;
       ind.classList.add("spin");
-      ind.firstChild.style.transform = "";
       set(56, true);
       setTimeout(function () { location.reload(); }, 200);
     } else set(0, true);

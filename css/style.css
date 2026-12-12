@@ -5059,7 +5059,7 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
 /* burger -> X morph */
 .nav-toggle .icon-close{display:none!important}
 .nav-toggle .icon-burger,.nav-toggle[aria-expanded="true"] .icon-burger{opacity:1!important;transform:none!important;display:block!important}
-.nav-toggle .icon-burger line{transform-box:view-box;transform-origin:12px 12px;transition:transform .35s cubic-bezier(.65,0,.35,1),opacity .2s ease}
+.nav-toggle .icon-burger line{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.65,0,.35,1),opacity .2s ease}
 .nav-toggle[aria-expanded="true"] .b1{transform:translateY(5px) rotate(45deg)}
 .nav-toggle[aria-expanded="true"] .b2{opacity:0;transform:scaleX(0)}
 .nav-toggle[aria-expanded="true"] .b3{transform:translateY(-5px) rotate(-45deg)}
