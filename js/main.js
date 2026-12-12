@@ -568,6 +568,19 @@
     );
   }
 
+  // numbers that count up from 0 the first time they show
+  function countUp(node, target) {
+    if (node.dataset.counted === String(target)) return;
+    node.dataset.counted = String(target);
+    const start = performance.now(), dur = 900;
+    const tick = (now) => {
+      const k = Math.min(1, (now - start) / dur);
+      node.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   // live project numbers on the home page (hero stats + "What I make" cards)
   function initHomeStats() {
     const stats = $("[data-home-stats]");
@@ -582,7 +595,7 @@
         if (stats) {
           $$("[data-stat]", stats).forEach((n) => {
             const v = by[n.dataset.stat] || 0;
-            n.textContent = v;
+            countUp(n, v);
             if (!v && n.dataset.stat !== "all") n.closest("li").hidden = true;
           });
           stats.hidden = false;
@@ -854,7 +867,7 @@
       metaLine(project, type),
       el("h3", {}, el("a", { class: "card-title-link", href: link, text: project.name })),
       el("p", { class: "card-desc", text: project.description || "" }),
-      project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", { text: tag }))) : null,
+      project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", {}, el("a", { class: "tag-link", href: "/projects?tag=" + encodeURIComponent(tag), "data-tag": tag, text: tag })))) : null,
       el("div", { class: "card-actions" }, buttons),
     ]);
   }
@@ -1034,6 +1047,27 @@
       apply();
     }
     let current = new URLSearchParams(location.search).get("type") || "all";
+    let tagFilter = new URLSearchParams(location.search).get("tag") || "";
+    const syncUrl = () => {
+      const q = new URLSearchParams();
+      if (current !== "all") q.set("type", current);
+      if (tagFilter) q.set("tag", tagFilter);
+      const qs = q.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    };
+    if (filterBox) {
+      // on the Projects page, clicking a tag filters in place instead of reloading
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest && event.target.closest(".tag-link");
+        if (!link || event.metaKey || event.ctrlKey) return;
+        event.preventDefault();
+        tagFilter = tagFilter === link.dataset.tag ? "" : link.dataset.tag;
+        render();
+        syncUrl();
+        const bar = $(".projects-toolbar") || filterBox;
+        if (bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
 
     function message(box, text) {
       box.replaceChildren(el("p", { class: "empty", text }));
@@ -1046,13 +1080,24 @@
       const options = [["all", t("projects.all", { n: projects.length })]].concat(
         present.map((key) => [key, t("types." + key) + " (" + projects.filter((p) => p.type === key).length + ")"])
       );
+      const tagChip = tagFilter
+        ? (() => {
+            const b = el("button", { class: "chip chip-tag", type: "button", "aria-pressed": "true", title: "Remove tag filter" }, [
+              el("span", { text: "Tag: " + tagFilter }),
+              el("span", { class: "chip-x", "aria-hidden": "true", text: "×" }),
+            ]);
+            b.addEventListener("click", () => { tagFilter = ""; render(); syncUrl(); });
+            return b;
+          })()
+        : null;
       filterBox.replaceChildren(
+        ...(tagChip ? [tagChip] : []),
         ...options.map(([key, text]) => {
           const button = el("button", { class: "chip", type: "button", "aria-pressed": String(key === current), text });
           button.addEventListener("click", () => {
             current = key;
             render();
-            history.replaceState(null, "", key === "all" ? location.pathname : location.pathname + "?type=" + key);
+            syncUrl();
           });
           return button;
         })
@@ -1067,6 +1112,10 @@
         if (!projects) return box.replaceChildren(skeletonBlock(parseInt(box.dataset.limit || "0", 10) || 3));
         const limit = parseInt(box.dataset.limit || "0", 10);
         let list = filterBox && current !== "all" ? projects.filter((p) => p.type === current) : projects;
+        if (filterBox && tagFilter) {
+          const want = tagFilter.toLowerCase();
+          list = list.filter((p) => (p.tags || []).some((tg) => String(tg).toLowerCase() === want));
+        }
         if (box.dataset.sort === "newest") {
           const when = (p) => Date.parse(p.release_date || p.created_at || "") || 0;
           list = list.slice().sort((a, b) => when(b) - when(a));
@@ -2077,7 +2126,7 @@
           el("header", { class: "project-head" }, [
             el("h1", { text: project.name }),
             metaLine(project, type),
-            project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", { text: tag }))) : null,
+            project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", {}, el("a", { class: "tag-link", href: "/projects?tag=" + encodeURIComponent(tag), "data-tag": tag, text: tag })))) : null,
           ]),
           el("div", { class: "project-layout" }, [
             visual,
