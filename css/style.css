@@ -5081,3 +5081,6 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
   .nav.is-closing .nav-panel a{animation:none!important}
 }
 @keyframes menuup{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-12px) scaleY(.85)}}
+
+/* smooth light/dark switch */
+html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease,stroke .5s ease,box-shadow .5s ease,opacity .5s ease!important}
