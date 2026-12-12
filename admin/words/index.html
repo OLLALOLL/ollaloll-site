@@ -427,7 +427,7 @@
           <form id="lib-form" novalidate>
             <div class="field">
               <label for="l-category">Category</label>
-              <input id="l-category" name="category" type="text" maxlength="40" aria-describedby="error-l-category" required>
+              <input id="l-category" name="category" type="text" list="lib-cat-list" maxlength="40" aria-describedby="error-l-category" required><datalist id="lib-cat-list"><option value="People"><option value="Projects"><option value="Teams"><option value="Techniques"></datalist>
               <p class="hint">A single word, like "Biome" or "Structure". Capitalized automatically. Entries are grouped by this on the public page.</p>
               <p class="error" id="error-l-category"></p>
             </div>
