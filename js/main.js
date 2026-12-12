@@ -3204,6 +3204,7 @@
   // fade images in once they've loaded
   (function () {
     const mark = (e) => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("loaded"); };
+    document.documentElement.classList.add("js-fade");
     document.addEventListener("load", mark, true);
     document.addEventListener("error", mark, true);
   })();
