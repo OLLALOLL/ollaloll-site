@@ -1543,9 +1543,7 @@ code {
   margin-block: clamp(40px, 6vw, 72px);
   padding-block: clamp(40px, 6vw, 72px);
   border-block: 1px solid rgba(31, 122, 71, 0.25);
-  background:
-    radial-gradient(60% 120% at 0% 0%, rgba(31, 122, 71, 0.22), transparent 70%),
-    var(--glass);
+  background: var(--glass);
 }
 
 .about-web {
