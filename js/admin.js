@@ -272,7 +272,7 @@
     );
   }
 
-  const TAB_ORDER = ["projects", "messages", "bugreports", "dictionary", "quotes", "library", "extras", "words"];
+  const TAB_ORDER = ["projects", "messages", "bugreports", "dictionary", "quotes", "library"];
   const TAB_LABELS = {
     projects: "Projects",
     messages: "Messages",
@@ -280,8 +280,6 @@
     dictionary: "Dictionary",
     quotes: "Quotes",
     library: "Library",
-    extras: "Extras",
-    words: "Words",
   };
   const adminNav = $("#admin-nav");
   const adminNavCurrent = $("#admin-nav-current");
@@ -292,8 +290,6 @@
     dictionary: $("#tab-dictionary"),
     quotes: $("#tab-quotes"),
     library: $("#tab-library"),
-    extras: $("#tab-events"),
-    words: $("#tab-words"),
   };
   const panes = {
     projects: $("#pane-projects"),
@@ -302,8 +298,6 @@
     dictionary: $("#pane-dictionary"),
     quotes: $("#pane-quotes"),
     library: $("#pane-library"),
-    extras: $("#pane-events"),
-    words: $("#pane-words"),
   };
 
   function tabFromPath() {
@@ -327,8 +321,6 @@
     if (name === "dictionary") loadDictionary();
     if (name === "quotes") loadQuotes();
     if (name === "library") loadLibrary();
-    if (name === "extras") loadEvents();
-    if (name === "words") loadWords();
   }
 
   Object.entries(tabs).forEach(([name, tab]) => {
@@ -376,8 +368,6 @@
       loadDictionary();
       loadQuotes();
       loadLibrary();
-      loadEvents();
-      loadWords();
       pollTimer = setInterval(() => {
         loadMessages();
         loadBugReports();
