@@ -1,9 +1,9 @@
 :root {
   color-scheme: light;
 
-  --bg: #e9e7e2;
-  --ink: #1f1e1c;
-  --muted: #5f5d58;
+  --bg: #f5efe0;
+  --ink: #2a2519;
+  --muted: #6b6455;
   --line: rgba(0, 0, 0, 0.1);
   --glass: rgba(0, 0, 0, 0.045);
   --glass-strong: rgba(0, 0, 0, 0.08);
@@ -268,7 +268,7 @@ p {
   padding: 10px 12px 10px 20px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(233, 231, 226, 0.44);
+  background: rgba(245, 239, 224, 0.44);
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   backdrop-filter: blur(24px) saturate(170%);
 }
@@ -368,7 +368,7 @@ p {
 .nav-dot::before,
 .card-live-dot::before {
   background: #ef4444;
-  box-shadow: 0 0 0 2px var(--bg, #e9e7e2), 0 0 6px 1px rgba(239, 68, 68, .75);
+  box-shadow: 0 0 0 2px var(--bg, #f5efe0), 0 0 6px 1px rgba(239, 68, 68, .75);
 }
 
 .nav-dot::after,
@@ -484,7 +484,7 @@ p {
     overflow-y: auto;
     border: 1px solid var(--line);
     border-radius: 20px;
-    background: rgba(233, 231, 226, 0.94);
+    background: rgba(245, 239, 224, 0.94);
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
@@ -517,7 +517,7 @@ p {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(233, 231, 226, 0.44);
+  background: rgba(245, 239, 224, 0.44);
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   backdrop-filter: blur(24px) saturate(170%);
   cursor: pointer;
@@ -527,7 +527,7 @@ p {
 .lang-btn:hover,
 .lang-btn[aria-expanded="true"] {
   border-color: var(--violet-2);
-  background: rgba(233, 231, 226, 0.55);
+  background: rgba(245, 239, 224, 0.55);
 }
 
 .flag {
@@ -553,7 +553,7 @@ p {
   overflow-y: auto;
   border: 1px solid rgba(31, 122, 71, 0.35);
   border-radius: 20px;
-  background: rgba(233, 231, 226, 0.94);
+  background: rgba(245, 239, 224, 0.94);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
@@ -651,7 +651,7 @@ p {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(233, 231, 226, 0.5), rgba(233, 231, 226, 0) 40%);
+  background: linear-gradient(180deg, rgba(245, 239, 224, 0.5), rgba(245, 239, 224, 0) 40%);
 }
 
 .home main {
@@ -1087,7 +1087,7 @@ p {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(233, 231, 226, 0.75));
+  background: linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(245, 239, 224, 0.75));
 }
 
 .img-blur-bg {
@@ -1155,7 +1155,7 @@ p {
   height: 8px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.5);
-  box-shadow: 0 0 0 1px rgba(233, 231, 226, 0.35);
+  box-shadow: 0 0 0 1px rgba(245, 239, 224, 0.35);
   transition: width 0.25s ease, background 0.25s ease;
 }
 
@@ -1171,7 +1171,7 @@ p {
   height: 56px;
   border: 1px solid rgba(31, 122, 71, 0.4);
   border-radius: 14px;
-  background: rgba(233, 231, 226, 0.45);
+  background: rgba(245, 239, 224, 0.45);
   color: var(--violet-3);
 }
 
@@ -1183,19 +1183,19 @@ p {
 .thumb--texturepack {
   background:
     conic-gradient(from 90deg at 1px 1px, transparent 90deg, rgba(31, 122, 71, 0.22) 0) 0 0 / 24px 24px,
-    linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(233, 231, 226, 0.75));
+    linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(245, 239, 224, 0.75));
 }
 
 .thumb--addon {
   background:
     repeating-linear-gradient(45deg, rgba(31, 122, 71, 0.13) 0 2px, transparent 2px 16px),
-    linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(233, 231, 226, 0.75));
+    linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(245, 239, 224, 0.75));
 }
 
 .thumb--script {
   background:
     radial-gradient(rgba(31, 122, 71, 0.35) 1px, transparent 1.6px) 0 0 / 16px 16px,
-    linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(233, 231, 226, 0.75));
+    linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(245, 239, 224, 0.75));
 }
 
 .meta {
@@ -1688,7 +1688,7 @@ code {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(233, 231, 226, 0.75));
+  background: linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(245, 239, 224, 0.75));
 }
 
 .gallery-btn {
@@ -1701,7 +1701,7 @@ code {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(233, 231, 226, 0.6);
+  background: rgba(245, 239, 224, 0.6);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--ink);
@@ -1885,7 +1885,7 @@ code {
   content: "";
   width: 6px;
   height: 12px;
-  border: solid #e9e7e2;
+  border: solid #f5efe0;
   border-width: 0 3px 3px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }
@@ -2042,7 +2042,7 @@ code {
   overflow-y: auto;
   border: 1px solid rgba(31, 122, 71, 0.35);
   border-radius: 16px;
-  background: rgba(233, 231, 226, 0.97);
+  background: rgba(245, 239, 224, 0.97);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.03) inset;
   list-style: none;
 }
@@ -2449,7 +2449,7 @@ a.link-row:hover {
   height: 24px;
   padding-inline: 6px;
   border-radius: 999px;
-  background: rgba(233, 231, 226, 0.75);
+  background: rgba(245, 239, 224, 0.75);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -2587,7 +2587,7 @@ a.link-row:hover {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 10px;
-  background: linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(233, 231, 226, 0.75));
+  background: linear-gradient(135deg, rgba(31, 122, 71, 0.4), rgba(245, 239, 224, 0.75));
   color: var(--violet-3);
 }
 
@@ -3025,7 +3025,7 @@ a.link-row:hover {
   top: 2px;
   width: 6px;
   height: 12px;
-  border: solid #e9e7e2;
+  border: solid #f5efe0;
   border-width: 0 3px 3px 0;
   transform: rotate(45deg);
 }
@@ -3220,7 +3220,7 @@ a.link-row:hover {
   overflow-y: auto;
   border: 1px solid rgba(31, 122, 71, 0.35);
   border-radius: 16px;
-  background: rgba(233, 231, 226, 0.97);
+  background: rgba(245, 239, 224, 0.97);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.03) inset;
   list-style: none;
 }
@@ -4236,7 +4236,7 @@ button.poll-option:hover {
   padding: 12px 18px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(233, 231, 226, 0.92);
+  background: rgba(245, 239, 224, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--ink);
@@ -4267,7 +4267,7 @@ button.poll-option:hover {
 
 .toast.is-update {
   border-color: rgba(31, 122, 71, 0.5);
-  background: rgba(233, 231, 226, 0.95);
+  background: rgba(245, 239, 224, 0.95);
 }
 
 .toast.is-update:hover,
@@ -4761,7 +4761,7 @@ button.poll-option:hover {
   margin-top: 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(233, 231, 226, 0.44);
+  background: rgba(245, 239, 224, 0.44);
   color: var(--text);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -4836,7 +4836,7 @@ button.poll-option:hover {
   display: flex;
   justify-content: center;
   padding: 10vh 16px 16px;
-  background: rgba(233, 231, 226, 0.72);
+  background: rgba(245, 239, 224, 0.72);
   backdrop-filter: blur(4px);
 }
 
@@ -4969,7 +4969,7 @@ button.poll-option:hover {
 }
 
 /* ===== Simple look: flat, light, neutral ===== */
-:root{--grad:#171717;--glass:#f2f0ec;--glass-strong:#e0ded8}
+:root{--grad:#171717;--glass:#fbf7ec;--glass-strong:#ebe4d2}
 body::before{display:none}
 *{text-shadow:none!important}
 .btn-primary:hover{box-shadow:none;background:#000}
