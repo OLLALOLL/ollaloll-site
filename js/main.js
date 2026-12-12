@@ -567,23 +567,30 @@
   }
 
   function initStage() {
-    const stages = $$("[data-stage]").map((stage) => ({ stage, tilt: $(".tilt", stage) })).filter((s) => s.tilt);
+    const stages = $$("[data-stage]").map((stage) => ({ stage, tilt: $(".tilt", stage), x: 0, y: 0 })).filter((s) => s.tilt);
     let ex = -9999, ey = -9999, running = false;
     function step() {
       let busy = false;
-      stages.forEach(({ stage, tilt }) => {
-        const box = stage.getBoundingClientRect();
+      stages.forEach((s) => {
+        const box = s.stage.getBoundingClientRect();
         if (!box.width) return;
-        const m = 60;
-        const near = ex > box.left - m && ex < box.right + m && ey > box.top - m && ey < box.bottom + m;
-        const px = near ? Math.max(-0.5, Math.min(0.5, (ex - box.left) / box.width - 0.5)) : 0;
-        const py = near ? Math.max(-0.5, Math.min(0.5, (ey - box.top) / box.height - 0.5)) : 0;
-        tilt.style.setProperty("--rx", (-py * 16).toFixed(1) + "deg");
-        tilt.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
+        const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+        const ox = Math.max(0, Math.abs(ex - cx) - box.width / 2), oy = Math.max(0, Math.abs(ey - cy) - box.height / 2);
+        const d = Math.hypot(ox, oy);
+        const reach = 320;
+        const f = Math.pow(Math.max(0, 1 - d / reach), 2);
+        const tx = Math.max(-0.5, Math.min(0.5, (ex - cx) / box.width)) * f;
+        const ty = Math.max(-0.5, Math.min(0.5, (ey - cy) / box.height)) * f;
+        s.x += (tx - s.x) * 0.14;
+        s.y += (ty - s.y) * 0.14;
+        if (Math.abs(tx - s.x) > 0.0005 || Math.abs(ty - s.y) > 0.0005) busy = true;
+        s.tilt.style.setProperty("--rx", (-s.y * 16).toFixed(2) + "deg");
+        s.tilt.style.setProperty("--ry", (s.x * 22).toFixed(2) + "deg");
       });
       if (busy) requestAnimationFrame(step); else running = false;
     }
     function kick() { if (!running) { running = true; requestAnimationFrame(step); } }
+    stages.forEach((s) => { s.tilt.style.transition = "none"; });
     window.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch") return;
       ex = event.clientX; ey = event.clientY; kick();
