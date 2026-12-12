@@ -5114,8 +5114,8 @@ html.theme-instant,html.theme-instant *,html.theme-instant *::before,html.theme-
 
 /* image fade-in */
 .img-contain-fg,.img-blur-bg,.gallery-thumb img,.card img{transition:opacity .45s ease}
-.img-contain-fg:not(.loaded),.gallery-thumb img:not(.loaded),.card img:not(.loaded){opacity:0}
-.img-blur-bg:not(.loaded){opacity:0}
+html.js-fade .img-contain-fg:not(.loaded),html.js-fade .gallery-thumb img:not(.loaded),html.js-fade .card img:not(.loaded){opacity:0}
+html.js-fade .img-blur-bg:not(.loaded){opacity:0}
 .img-blur-bg.loaded{opacity:var(--blur-op,1)}
 
 /* did you mean */
@@ -5139,3 +5139,6 @@ html[data-theme="dark"] .badge-new{background:var(--violet-2);color:#0f1a13}
 .admin-bar{justify-content:flex-start}
 .admin-bar .theme-toggle{margin-left:auto;width:44px;height:44px;flex:none}
 .admin-bar .theme-toggle svg{width:20px;height:20px}
+
+/* Featured badge readable in dark mode */
+html[data-theme="dark"] .badge-featured{color:#141414}
