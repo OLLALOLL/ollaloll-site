@@ -5050,3 +5050,8 @@ html[data-theme="dark"] .card:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)!import
 .gallery-thumb img{object-fit:cover;display:block}
 .gallery-thumb[aria-current="true"]{border-color:var(--ink);opacity:1}
 .gallery-stage{touch-action:pan-y}
+
+/* pull to refresh */
+.ptr{position:fixed;top:0;left:50%;z-index:200;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--glass-strong);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,-56px);pointer-events:none}
+.ptr.spin svg{animation:ptrspin .7s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
