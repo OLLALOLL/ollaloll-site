@@ -860,7 +860,7 @@
       }
     }
 
-    const link = "/project?p=" + encodeURIComponent(project.slug);
+    const link = "/p/" + encodeURIComponent(project.slug);
     const buttons = actionButtons(project);
 
     return el("article", { class: "card card-clickable" }, [
@@ -2293,7 +2293,7 @@
       .then(([projects, terms, quotes, libraryItems]) => {
         items = []
           .concat(
-            (projects || []).map((p) => ({ type: "project", title: p.name, href: "/project?p=" + encodeURIComponent(p.slug), created_at: p.created_at })),
+            (projects || []).map((p) => ({ type: "project", title: p.name, href: "/p/" + encodeURIComponent(p.slug), created_at: p.created_at })),
             (terms || []).map((term) => ({ type: "term", title: term.term, href: "/term?t=" + encodeURIComponent(term.slug), created_at: term.created_at })),
             (quotes || []).map((quote) => ({
               type: "quote",

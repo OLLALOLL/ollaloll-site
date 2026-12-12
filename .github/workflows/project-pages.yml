@@ -12,6 +12,7 @@ on:
     paths:
       - project.html
       - scripts/gen-project-pages.mjs
+      - scripts/sitemap-static.txt
       - .github/workflows/project-pages.yml
 
 permissions:
@@ -30,7 +31,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A p
+          git add -A p sitemap.xml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Update project pages"
           git pull --rebase origin main
