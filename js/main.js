@@ -696,12 +696,13 @@
           "div",
           { class: "track-slide" },
           imgPair(src, t("project.imageAlt", { name, n: n + 1, total }), {
-            fg: { loading: n ? false : "lazy", decoding: "async" },
+            fg: { loading: "lazy", decoding: "async" },
+            bg: { loading: "lazy" },
           })
         )
       )
     );
-    track.append(el("div", { class: "track-slide", "aria-hidden": "true" }, imgPair(images[0], "")));
+    track.append(el("div", { class: "track-slide", "aria-hidden": "true" }, imgPair(images[0], "", { fg: { loading: "lazy" }, bg: { loading: "lazy" } })));
 
     const dots = images.map((_, n) => el("button", { type: "button", class: "dot", "aria-label": t("project.showImage", { n: n + 1, total }) }));
     const thumb = el(
@@ -852,7 +853,7 @@
       thumb = el("div", { class: "thumb thumb--" + type });
       if (images.length) {
         thumb.append(
-          ...imgPair(images[0], t("project.singleImage", { name: project.name }), { fg: { loading: "lazy", decoding: "async" } })
+          ...imgPair(images[0], t("project.singleImage", { name: project.name }), { fg: { loading: "lazy", decoding: "async" }, bg: { loading: "lazy" } })
         );
       } else {
         thumb.append(el("span", { class: "thumb-icon", html: icon(type) }));
