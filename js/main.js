@@ -4268,3 +4268,44 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 50); }); else setTimeout(go, 50);
 })();
+
+/* pull down to refresh (touch devices) */
+(function () {
+  if (!("ontouchstart" in window)) return;
+  var ind = document.createElement("div");
+  ind.className = "ptr";
+  ind.setAttribute("aria-hidden", "true");
+  ind.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>';
+  document.body.appendChild(ind);
+  var startY = 0, pull = 0, active = false, busy = false, MAX = 90, TRIG = 70;
+  function set(p, anim) {
+    ind.style.transition = anim ? "transform .25s ease, opacity .25s ease" : "none";
+    ind.style.transform = "translate(-50%," + (p - 56) + "px) rotate(" + (p * 4) + "deg)";
+    ind.style.opacity = Math.min(1, p / 50);
+  }
+  window.addEventListener("touchstart", function (e) {
+    if (busy || e.touches.length !== 1 || window.scrollY > 0) { active = false; return; }
+    if (e.target.closest && e.target.closest("input,textarea,select,.nav-panel,.gallery-stage")) { active = false; return; }
+    startY = e.touches[0].clientY; pull = 0; active = true;
+  }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (!active) return;
+    var dy = e.touches[0].clientY - startY;
+    if (dy <= 0 || window.scrollY > 0) { if (pull) set(0, true); pull = 0; return; }
+    pull = Math.min(MAX, dy * 0.5);
+    set(pull, false);
+  }, { passive: true });
+  function end() {
+    if (!active) return;
+    active = false;
+    if (pull >= TRIG * 0.85) {
+      busy = true;
+      ind.classList.add("spin");
+      set(56, true);
+      setTimeout(function () { location.reload(); }, 200);
+    } else set(0, true);
+    pull = 0;
+  }
+  window.addEventListener("touchend", end, { passive: true });
+  window.addEventListener("touchcancel", end, { passive: true });
+})();
