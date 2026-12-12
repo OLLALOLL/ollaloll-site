@@ -581,16 +581,17 @@
         const py = Math.max(-1, Math.min(1, (ey - cy) / (window.innerHeight / 2)));
         tilt.style.setProperty("--rx", (-py * 18).toFixed(1) + "deg");
         tilt.style.setProperty("--ry", (px * 28).toFixed(1) + "deg");
+        tilt.style.translate = (px * 22).toFixed(1) + "px " + (py * 16).toFixed(1) + "px";
       });
       $$(magSel).forEach((m) => {
         const r = m.getBoundingClientRect();
         if (!r.width) return;
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const dx = ex - cx, dy = ey - cy;
-        const reach = 60;
+        const reach = 90;
         const ox = Math.max(0, Math.abs(dx) - r.width / 2), oy = Math.max(0, Math.abs(dy) - r.height / 2);
         if (Math.hypot(ox, oy) < reach) {
-          m.style.translate = (dx * 0.25).toFixed(1) + "px " + (dy * 0.35).toFixed(1) + "px";
+          m.style.translate = (dx * 0.35).toFixed(1) + "px " + (dy * 0.45).toFixed(1) + "px";
         } else if (m.style.translate) {
           m.style.translate = "";
         }
@@ -602,7 +603,7 @@
       if (!raf) raf = requestAnimationFrame(frame);
     }, { passive: true });
     document.addEventListener("pointerleave", () => {
-      stages.forEach(({ tilt }) => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); });
+      stages.forEach(({ tilt }) => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); tilt.style.translate = ""; });
       $$(magSel).forEach((m) => { m.style.translate = ""; });
     });
   }
