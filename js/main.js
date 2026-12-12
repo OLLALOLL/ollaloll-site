@@ -18,7 +18,7 @@
         text: [
           "I'm OLLALOLL, a Minecraft Bedrock developer. I make texture packs, addons and scripts, and most of my time goes into the Script API, where a bit of JavaScript can change how an entire server plays.",
           "My OLLA series covers what servers actually need and other small quality-of-life packs. I care about commands that feel native, menus that are quick to use, and code that is easy to fix when Bedrock changes under it.",
-          "Over 130,000 people have downloaded my addons. Everything I've released publicly lives on the Projects page.",
+          "Everything I've released publicly lives on the Projects page.",
         ],
       },
       obsessions: {
