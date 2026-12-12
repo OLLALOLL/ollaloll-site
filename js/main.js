@@ -1098,6 +1098,825 @@
     copy.append(suggestBox(seg));
   }
 
+  function initDictionary() {
+    const listRoot = $("[data-dictionary-list]");
+    if (!listRoot) return;
+    const searchInput = $("#dict-search-input");
+    const suggestBox = $("#dict-suggestions");
+    let terms = null;
+    let failed = false;
+    let activeIndex = -1;
+    let currentMatches = [];
+
+    function letterOf(term) {
+      const first = (term.term || "").trim().charAt(0).toUpperCase();
+      return /[A-Z]/.test(first) ? first : "#";
+    }
+
+    function accuracyBadge(term) {
+      return el("span", {
+        class: "dict-accuracy",
+        "data-accurate": String(Boolean(term.date_accurate)),
+        text: term.date_accurate ? t("dictionary.dateAccurate") : t("dictionary.dateApprox"),
+        title: term.date_accurate ? t("dictionary.dateAccurateHint") : t("dictionary.dateApproxHint"),
+      });
+    }
+
+    const termHref = (term) => "/term?t=" + encodeURIComponent(term.slug);
+
+    function termCard(term) {
+      return el("li", { class: "dict-term", id: "dict-term-" + term.id }, [
+        el("div", { class: "dict-term-head" }, [el("h3", {}, el("a", { href: termHref(term), text: term.term }))]),
+        el("p", { text: term.definition }),
+        el("div", { class: "dict-term-meta" }, [
+          el("span", { text: t("dictionary.added") + " " + formatDate(term.added_on) }),
+          accuracyBadge(term),
+        ]),
+      ]);
+    }
+
+    function renderList() {
+      if (failed) return listRoot.replaceChildren(el("p", { class: "empty", text: t("dictionary.error") }));
+      if (!terms) return listRoot.replaceChildren(skeletonBlock(5));
+      if (!terms.length) return listRoot.replaceChildren(el("p", { class: "empty", text: t("dictionary.empty") }));
+
+      const groups = [];
+      const byLetter = new Map();
+      terms.forEach((term) => {
+        const letter = letterOf(term);
+        if (!byLetter.has(letter)) {
+          const group = { letter, items: [] };
+          byLetter.set(letter, group);
+          groups.push(group);
+        }
+        byLetter.get(letter).items.push(term);
+      });
+
+      listRoot.replaceChildren(
+        ...groups.map((group) =>
+          el("section", { class: "dict-group" }, [
+            el("h2", { class: "dict-group-letter", text: group.letter }),
+            el("ul", { class: "dict-terms" }, group.items.map(termCard)),
+          ])
+        )
+      );
+    }
+
+    function closeSuggestions() {
+      suggestBox.hidden = true;
+      suggestBox.replaceChildren();
+      searchInput.setAttribute("aria-expanded", "false");
+      searchInput.removeAttribute("aria-activedescendant");
+      activeIndex = -1;
+      currentMatches = [];
+    }
+
+    function setActive(index) {
+      const options = $$(".suggestion", suggestBox);
+      options.forEach((node, i) => node.classList.toggle("is-active", i === index));
+      activeIndex = index;
+      if (index >= 0 && options[index]) searchInput.setAttribute("aria-activedescendant", options[index].id);
+      else searchInput.removeAttribute("aria-activedescendant");
+    }
+
+    function renderSuggestions(query) {
+      if (!query) {
+        closeSuggestions();
+        return;
+      }
+      const q = query.toLowerCase();
+      const matches = (terms || []).filter(
+        (term) => term.term.toLowerCase().includes(q) || term.definition.toLowerCase().includes(q)
+      );
+      currentMatches = matches;
+      activeIndex = -1;
+      suggestBox.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
+
+      if (!matches.length) {
+        suggestBox.replaceChildren(el("li", { class: "no-results", role: "presentation", text: t("dictionary.noResults") }));
+        searchInput.removeAttribute("aria-activedescendant");
+        return;
+      }
+
+      suggestBox.replaceChildren(
+        ...matches.slice(0, 30).map((term, index) =>
+          el("li", { role: "presentation" }, [
+            el("a", { class: "suggestion", id: "dict-suggestion-" + index, role: "option", href: termHref(term) }, [
+              el("strong", { text: term.term }),
+              el("span", { text: term.definition }),
+            ]),
+          ])
+        )
+      );
+    }
+
+    if (searchInput) {
+      const debouncedSuggestions = debounce((value) => renderSuggestions(value), 180);
+      searchInput.addEventListener("input", () => debouncedSuggestions(searchInput.value.trim()));
+      searchInput.addEventListener("focus", () => {
+        if (searchInput.value.trim()) renderSuggestions(searchInput.value.trim());
+      });
+      searchInput.addEventListener("keydown", (event) => {
+        if (suggestBox.hidden || !currentMatches.length) return;
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          setActive(Math.min(activeIndex + 1, currentMatches.length - 1));
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          setActive(Math.max(activeIndex - 1, 0));
+        } else if (event.key === "Enter") {
+          if (activeIndex >= 0) {
+            event.preventDefault();
+            location.href = termHref(currentMatches[activeIndex]);
+          }
+        } else if (event.key === "Escape") {
+          closeSuggestions();
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (!suggestBox.hidden && !event.target.closest(".dict-search-box")) closeSuggestions();
+      });
+    }
+
+    renderers.push(renderList);
+    if (!SB.url) {
+      failed = true;
+      renderList();
+      return;
+    }
+    fetch(SB.url + "/rest/v1/dictionary_terms?select=id,term,slug,definition,added_on,date_accurate&order=sort_key.asc", {
+      headers: { apikey: SB.key },
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
+      .then(
+        (rows) => {
+          terms = rows;
+          renderList();
+        },
+        () => {
+          failed = true;
+          renderList();
+        }
+      );
+  }
+
+  function initDictTermPage() {
+    const root = $("[data-term-view]");
+    if (!root) return;
+    const slug = new URLSearchParams(location.search).get("t");
+    let term = null;
+    let state = "loading";
+
+    function setMeta(name, description) {
+      const url = (S.siteUrl || location.origin) + "/term?t=" + encodeURIComponent(slug);
+      setPageMeta(brand(name + " | OLLALOLL"), description, url);
+    }
+
+    function accuracyBadge(row) {
+      return el("span", {
+        class: "dict-accuracy",
+        "data-accurate": String(Boolean(row.date_accurate)),
+        text: row.date_accurate ? t("dictionary.dateAccurate") : t("dictionary.dateApprox"),
+        title: row.date_accurate ? t("dictionary.dateAccurateHint") : t("dictionary.dateApproxHint"),
+      });
+    }
+
+    function render() {
+      if (state === "loading") return root.replaceChildren(skeletonBlock(1));
+      if (state === "missing") {
+        return root.replaceChildren(
+          el("div", { class: "empty" }, [
+            el("h2", { text: t("dictionary.termNotFound") }),
+            el("p", { text: t("dictionary.termNotFoundText") }),
+            el("a", { class: "btn btn-primary btn-small", href: "/dictionary", text: t("dictionary.back") }),
+          ])
+        );
+      }
+
+      setMeta(term.term, term.definition || "");
+      const shortText = term.definition || "";
+      const longText = (term.long_definition || "").trim();
+
+      root.replaceChildren(
+        el("article", {}, [
+          el("header", { class: "project-head" }, [
+            el("h1", { text: term.term }),
+            el("div", { class: "dict-term-meta" }, [
+              el("span", { class: "meta-text", text: t("dictionary.added") + " " + formatDate(term.added_on) }),
+              accuracyBadge(term),
+              term.updated_at ? el("span", { class: "meta-text", text: t("library.updated") + " " + formatDate(term.updated_at) }) : null,
+            ]),
+          ]),
+          el("div", { class: "project-body" }, [
+            shortText ? el("p", { class: "lead-text", text: shortText }) : null,
+            longText ? el("section", { class: "rich" }, richText(longText)) : null,
+          ]),
+        ])
+      );
+    }
+
+    renderers.push(render);
+    if (!slug || !SB.url) {
+      state = "missing";
+      return;
+    }
+    fetch(SB.url + "/rest/v1/dictionary_terms?slug=eq." + encodeURIComponent(slug) + "&select=*", {
+      headers: { apikey: SB.key },
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
+      .then(
+        (rows) => {
+          term = rows[0] || null;
+          state = term ? "ready" : "missing";
+          render();
+        },
+        () => {
+          state = "missing";
+          render();
+        }
+      );
+  }
+
+  function initQuotes() {
+    const listRoot = $("[data-quotes-list]");
+    if (!listRoot) return;
+    const searchInput = $("#quotes-search-input");
+    const suggestBox = $("#quotes-suggestions");
+    let quotes = null;
+    let failed = false;
+    let activeIndex = -1;
+    let currentMatches = [];
+
+    function yearOf(quote) {
+      return (quote.quote_date || "").slice(0, 4) || "?";
+    }
+
+    function quoteId(quote) {
+      return "quote-" + quote.id;
+    }
+
+    function quoteCard(quote) {
+      return el("li", { class: "quote-card", id: quoteId(quote) }, [
+        quote.pre_context ? el("p", { class: "quote-context", text: quote.pre_context }) : null,
+        el("blockquote", { class: "quote-text", text: quote.quote }),
+        quote.post_context ? el("p", { class: "quote-context", text: quote.post_context }) : null,
+        el("div", { class: "quote-meta-row" }, [
+          el("p", { class: "quote-meta", text: "— " + quote.author + ", " + formatDate(quote.quote_date) }),
+          el("a", {
+            class: "quote-permalink",
+            href: "/quote?q=" + encodeURIComponent(quote.slug),
+            "aria-label": t("quotes.permalink"),
+            title: t("quotes.permalink"),
+            html: icon("link"),
+          }),
+        ]),
+      ]);
+    }
+
+    function renderList() {
+      if (failed) return listRoot.replaceChildren(el("p", { class: "empty", text: t("quotes.error") }));
+      if (!quotes) return listRoot.replaceChildren(skeletonBlock(4));
+      if (!quotes.length) return listRoot.replaceChildren(el("p", { class: "empty", text: t("quotes.empty") }));
+
+      const groups = [];
+      const byYear = new Map();
+      quotes.forEach((quote) => {
+        const year = yearOf(quote);
+        if (!byYear.has(year)) {
+          const group = { year, items: [] };
+          byYear.set(year, group);
+          groups.push(group);
+        }
+        byYear.get(year).items.push(quote);
+      });
+
+      listRoot.replaceChildren(
+        ...groups.map((group) =>
+          el("section", { class: "quote-group" }, [
+            el("h2", { class: "quote-group-year", text: group.year }),
+            el("ul", { class: "quote-list" }, group.items.map(quoteCard)),
+          ])
+        )
+      );
+    }
+
+    function closeSuggestions() {
+      suggestBox.hidden = true;
+      suggestBox.replaceChildren();
+      searchInput.setAttribute("aria-expanded", "false");
+      searchInput.removeAttribute("aria-activedescendant");
+      activeIndex = -1;
+      currentMatches = [];
+    }
+
+    function setActive(index) {
+      const options = $$(".suggestion", suggestBox);
+      options.forEach((node, i) => node.classList.toggle("is-active", i === index));
+      activeIndex = index;
+      if (index >= 0 && options[index]) searchInput.setAttribute("aria-activedescendant", options[index].id);
+      else searchInput.removeAttribute("aria-activedescendant");
+    }
+
+    function highlightCard(quote) {
+      const card = document.getElementById(quoteId(quote));
+      if (!card) return;
+      card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      card.classList.add("is-highlighted");
+      clearTimeout(card._highlightTimer);
+      card._highlightTimer = setTimeout(() => card.classList.remove("is-highlighted"), 2000);
+    }
+
+    function quoteMatches(quote, q) {
+      return (
+        quote.quote.toLowerCase().includes(q) ||
+        quote.author.toLowerCase().includes(q) ||
+        formatDate(quote.quote_date).toLowerCase().includes(q) ||
+        String(quote.quote_date).toLowerCase().includes(q)
+      );
+    }
+
+    function renderSuggestions(query) {
+      if (!query) {
+        closeSuggestions();
+        return;
+      }
+      const q = query.toLowerCase();
+      const matches = (quotes || []).filter((quote) => quoteMatches(quote, q));
+      currentMatches = matches;
+      activeIndex = -1;
+      suggestBox.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
+
+      if (!matches.length) {
+        suggestBox.replaceChildren(el("li", { class: "no-results", role: "presentation", text: t("quotes.noResults") }));
+        searchInput.removeAttribute("aria-activedescendant");
+        return;
+      }
+
+      suggestBox.replaceChildren(
+        ...matches.slice(0, 30).map((quote, index) =>
+          el("li", { role: "presentation" }, [
+            el(
+              "button",
+              { class: "suggestion", type: "button", id: "quotes-suggestion-" + index, role: "option" },
+              [
+                el("strong", { text: quote.quote.length > 70 ? quote.quote.slice(0, 70) + "…" : quote.quote }),
+                el("span", { text: quote.author + " · " + formatDate(quote.quote_date) }),
+              ]
+            ),
+          ])
+        )
+      );
+      $$(".suggestion", suggestBox).forEach((button, index) => {
+        button.addEventListener("click", () => {
+          highlightCard(matches[index]);
+          closeSuggestions();
+          searchInput.value = "";
+        });
+      });
+    }
+
+    if (searchInput) {
+      const debouncedSuggestions = debounce((value) => renderSuggestions(value), 180);
+      searchInput.addEventListener("input", () => debouncedSuggestions(searchInput.value.trim()));
+      searchInput.addEventListener("focus", () => {
+        if (searchInput.value.trim()) renderSuggestions(searchInput.value.trim());
+      });
+      searchInput.addEventListener("keydown", (event) => {
+        if (suggestBox.hidden || !currentMatches.length) return;
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          setActive(Math.min(activeIndex + 1, currentMatches.length - 1));
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          setActive(Math.max(activeIndex - 1, 0));
+        } else if (event.key === "Enter") {
+          if (activeIndex >= 0) {
+            event.preventDefault();
+            highlightCard(currentMatches[activeIndex]);
+            closeSuggestions();
+            searchInput.value = "";
+          }
+        } else if (event.key === "Escape") {
+          closeSuggestions();
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (!suggestBox.hidden && !event.target.closest(".quotes-search-box")) closeSuggestions();
+      });
+    }
+
+    renderers.push(renderList);
+    if (!SB.url) {
+      failed = true;
+      renderList();
+      return;
+    }
+    fetch(SB.url + "/rest/v1/quotes?select=id,quote,author,quote_date,pre_context,post_context,slug&order=quote_date.desc,created_at.desc", {
+      headers: { apikey: SB.key },
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
+      .then(
+        (rows) => {
+          quotes = rows;
+          renderList();
+        },
+        () => {
+          failed = true;
+          renderList();
+        }
+      );
+  }
+
+  function initQuotePage() {
+    const root = $("[data-quote-view]");
+    if (!root) return;
+    const slug = new URLSearchParams(location.search).get("q");
+    let quote = null;
+    let state = "loading";
+
+    function setMeta(text, description) {
+      const title = text.length > 60 ? text.slice(0, 60) + "…" : text;
+      const url = (S.siteUrl || location.origin) + "/quote?q=" + encodeURIComponent(slug);
+      setPageMeta(brand(title + " | OLLALOLL"), description, url);
+    }
+
+    function render() {
+      if (state === "loading") return root.replaceChildren(skeletonBlock(1));
+      if (state === "missing") {
+        return root.replaceChildren(
+          el("div", { class: "empty" }, [
+            el("h2", { text: t("quotes.notFound") }),
+            el("p", { text: t("quotes.notFoundText") }),
+            el("a", { class: "btn btn-primary btn-small", href: "/quotes", text: t("quotes.back") }),
+          ])
+        );
+      }
+
+      setMeta(quote.quote, "— " + quote.author + ", " + formatDate(quote.quote_date));
+
+      root.replaceChildren(
+        el("article", { class: "quote-card quote-page" }, [
+          quote.pre_context ? el("p", { class: "quote-context", text: quote.pre_context }) : null,
+          el("blockquote", { class: "quote-text quote-text-large", text: quote.quote }),
+          quote.post_context ? el("p", { class: "quote-context", text: quote.post_context }) : null,
+          el("p", { class: "quote-meta", text: "— " + quote.author + ", " + formatDate(quote.quote_date) }),
+        ])
+      );
+    }
+
+    renderers.push(render);
+    if (!slug || !SB.url) {
+      state = "missing";
+      return;
+    }
+    fetch(SB.url + "/rest/v1/quotes?slug=eq." + encodeURIComponent(slug) + "&select=*", {
+      headers: { apikey: SB.key },
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
+      .then(
+        (rows) => {
+          quote = rows[0] || null;
+          state = quote ? "ready" : "missing";
+          render();
+        },
+        () => {
+          state = "missing";
+          render();
+        }
+      );
+  }
+
+  function richText(text) {
+    return String(text || "")
+      .split(/\n\s*\n/)
+      .map((block) => block.trim())
+      .filter(Boolean)
+      .map((block) => {
+        const lines = block.split("\n");
+        if (lines.every((line) => /^\s*[-*]\s+/.test(line))) {
+          return el("ul", {}, lines.map((line) => el("li", { text: line.replace(/^\s*[-*]\s+/, "") })));
+        }
+        if (lines.every((line) => /^\s*\d+[.)]\s+/.test(line))) {
+          return el("ol", {}, lines.map((line) => el("li", { text: line.replace(/^\s*\d+[.)]\s+/, "") })));
+        }
+        return el("p", { text: block });
+      });
+  }
+
+  const LIB_FIXED_CATEGORIES = ["Techniques"];
+
+  function setPageMeta(title, description, url) {
+    document.title = title;
+    const meta = $("meta[name=description]");
+    if (meta) meta.setAttribute("content", description);
+    [["meta[property='og:title']", title], ["meta[property='og:description']", description], ["meta[property='og:url']", url]].forEach(
+      ([selector, content]) => {
+        const node = $(selector);
+        if (node) node.setAttribute("content", content);
+      }
+    );
+    let canonical = $("link[rel=canonical]");
+    if (!canonical) {
+      canonical = el("link", { rel: "canonical" });
+      document.head.append(canonical);
+    }
+    canonical.setAttribute("href", url);
+  }
+
+  function initLibrary() {
+    const listRoot = $("[data-library-list]");
+    if (!listRoot) return;
+    const searchInput = $("#library-search-input");
+    const sortButton = $("#library-sort-btn");
+    const SORT_MODES = ["newest", "oldest", "name"];
+    let sortMode = "newest";
+    let entries = null;
+    let failed = false;
+    const pathCategoryMatch = location.pathname.match(/\/library\/([^/]+)\/?$/i);
+    let activeCategory = (pathCategoryMatch ? decodeURIComponent(pathCategoryMatch[1]) : null) ||
+      new URLSearchParams(location.search).get("c") ||
+      null;
+    if (activeCategory) activeCategory = activeCategory.toLowerCase();
+
+    function categoryKeyOf(entry) {
+      return (entry.category || "").toLowerCase();
+    }
+
+    function sortItems(items) {
+      const sorted = items.slice();
+      if (sortMode === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
+      else if (sortMode === "oldest") sorted.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      else sorted.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return sorted;
+    }
+
+    function matchesQuery(entry, q) {
+      if (!q) return true;
+      if (entry.name.toLowerCase().includes(q)) return true;
+      if ((entry.category || "").toLowerCase().includes(q)) return true;
+      return (entry.fields || []).some(
+        (field) => (field.title || "").toLowerCase().includes(q) || (field.description || "").toLowerCase().includes(q)
+      );
+    }
+
+    const entryHref = (entry) => {
+      const key = categoryKeyOf(entry);
+      return key
+        ? "/library/" + encodeURIComponent(key) + "/entry?e=" + encodeURIComponent(entry.slug)
+        : "/library-entry?e=" + encodeURIComponent(entry.slug);
+    };
+
+    function entryCard(entry) {
+      const firstField = (entry.fields || [])[0];
+      const preview = entry.summary || (firstField ? firstField.description || "" : "");
+      return el("li", { class: "dict-term" }, [
+        el("div", { class: "dict-term-head" }, [el("h3", {}, el("a", { href: entryHref(entry), text: entry.name }))]),
+        preview ? el("p", { text: preview.length > 160 ? preview.slice(0, 160) + "…" : preview }) : null,
+      ]);
+    }
+
+    function countLabel(count) {
+      return count === 1 ? t("library.entryCount", { count }) : t("library.entryCountPlural", { count });
+    }
+
+    function groupByCategory(items) {
+      const groups = [];
+      const byCategory = new Map();
+      items.forEach((entry) => {
+        const key = categoryKeyOf(entry);
+        if (!byCategory.has(key)) {
+          const group = { key, category: entry.category, items: [] };
+          byCategory.set(key, group);
+          groups.push(group);
+        }
+        byCategory.get(key).items.push(entry);
+      });
+      // categories that always show, even before they have entries
+      LIB_FIXED_CATEGORIES.forEach((name) => {
+        const key = name.toLowerCase();
+        if (!byCategory.has(key)) {
+          const group = { key, category: name, items: [] };
+          byCategory.set(key, group);
+          groups.push(group);
+        }
+      });
+      groups.sort((a, b) => a.category.localeCompare(b.category));
+      return { groups, byCategory };
+    }
+
+    function islandCard(group) {
+      return el("a", { class: "lib-island", href: "library/" + encodeURIComponent(group.key) + "/" }, [
+        el("h2", { class: "lib-island-name", text: group.category }),
+        el("span", { class: "lib-island-count", text: countLabel(group.items.length) }),
+      ]);
+    }
+
+    function backLink() {
+      return el("a", { class: "lib-back-link", href: "/library", text: t("library.backToCategories") });
+    }
+
+    function renderList() {
+      if (failed) return listRoot.replaceChildren(el("p", { class: "empty", text: t("library.error") }));
+      if (!entries) return listRoot.replaceChildren(skeletonBlock(5));
+      if (!entries.length) return listRoot.replaceChildren(el("p", { class: "empty", text: t("library.empty") }));
+
+      const q = (searchInput && searchInput.value.trim().toLowerCase()) || "";
+      const { groups: allGroups, byCategory: allByCategory } = groupByCategory(entries);
+
+      if (sortButton) sortButton.hidden = !q && !activeCategory;
+
+      if (!q && !activeCategory) {
+        return listRoot.replaceChildren(el("div", { class: "lib-islands" }, allGroups.map(islandCard)));
+      }
+
+      const filtered = entries.filter(
+        (entry) => (!activeCategory || categoryKeyOf(entry) === activeCategory) && matchesQuery(entry, q)
+      );
+
+      if (!filtered.length) {
+        return listRoot.replaceChildren(
+          ...[activeCategory ? backLink() : null, el("p", { class: "empty", text: t("library.noResults") })].filter(Boolean)
+        );
+      }
+
+      if (activeCategory) {
+        const activeGroup = allByCategory.get(activeCategory);
+        const activeLabel = activeGroup ? activeGroup.category : activeCategory;
+        return listRoot.replaceChildren(
+          el("section", { class: "dict-group" }, [
+            backLink(),
+            el("h2", { class: "dict-group-letter" }, [
+              el("span", { text: activeLabel }),
+              el("span", { class: "lib-count", text: countLabel(filtered.length) }),
+            ]),
+            el("ul", { class: "dict-terms" }, sortItems(filtered).map(entryCard)),
+          ])
+        );
+      }
+
+      const { groups } = groupByCategory(filtered);
+      listRoot.replaceChildren(
+        ...groups.map((group) =>
+          el("section", { class: "dict-group" }, [
+            el("h2", { class: "dict-group-letter" }, [
+              el("span", { text: group.category }),
+              el("span", { class: "lib-count", text: countLabel(group.items.length) }),
+            ]),
+            el("ul", { class: "dict-terms" }, sortItems(group.items).map(entryCard)),
+          ])
+        )
+      );
+    }
+
+    function updateSortButton() {
+      if (!sortButton) return;
+      const key = sortMode === "name" ? "library.sortName" : sortMode === "oldest" ? "library.sortOldest" : "library.sortNewest";
+      sortButton.textContent = t("library.sortLabel") + ": " + t(key);
+    }
+
+    if (sortButton) {
+      sortButton.addEventListener("click", () => {
+        sortMode = SORT_MODES[(SORT_MODES.indexOf(sortMode) + 1) % SORT_MODES.length];
+        updateSortButton();
+        renderList();
+      });
+    }
+    if (searchInput) searchInput.addEventListener("input", debounce(renderList, 180));
+
+    renderers.push(updateSortButton, renderList);
+    if (!SB.url) {
+      failed = true;
+      renderList();
+      return;
+    }
+    fetch(SB.url + "/rest/v1/library_entries?select=id,category,name,slug,summary,fields,image_url,created_at&order=category_key.asc,sort_key.asc", {
+      headers: { apikey: SB.key },
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
+      .then(
+        (rows) => {
+          entries = rows;
+          renderList();
+        },
+        () => {
+          failed = true;
+          renderList();
+        }
+      );
+  }
+
+  function initLibraryEntryPage() {
+    const root = $("[data-library-entry-view]");
+    if (!root) return;
+    const slug = new URLSearchParams(location.search).get("e");
+    let entry = null;
+    let related = [];
+    let state = "loading";
+
+    function setMeta(name, description) {
+      const url = (S.siteUrl || location.origin) + "/library-entry?e=" + encodeURIComponent(slug);
+      setPageMeta(brand(name + " | OLLALOLL"), description, url);
+    }
+
+    function render() {
+      if (state === "loading") return root.replaceChildren(skeletonBlock(1));
+      if (state === "missing") {
+        return root.replaceChildren(
+          el("div", { class: "empty" }, [
+            el("h2", { text: t("library.entryNotFound") }),
+            el("p", { text: t("library.entryNotFoundText") }),
+            el("a", { class: "btn btn-primary btn-small", href: "/library", text: t("library.back") }),
+          ])
+        );
+      }
+
+      setMeta(entry.name, entry.summary || ((entry.fields || [])[0] ? (entry.fields || [])[0].description || "" : ""));
+
+      root.replaceChildren(
+        el("article", {}, [
+          el("header", { class: "project-head" }, [
+            el("span", { class: "badge" }, entry.category),
+            el("h1", { text: entry.name }),
+            el("div", { class: "dict-term-meta" }, [el("span", { class: "meta-text", text: t("library.updated") + " " + formatDate(entry.updated_at) })]),
+          ]),
+          entry.summary ? el("p", { class: "lib-entry-summary" }, entry.summary) : null,
+          entry.image_url ? el("img", { class: "lib-entry-image", src: entry.image_url, alt: "" }) : null,
+          el(
+            "div",
+            { class: "project-body" },
+            (entry.fields || []).map((field) =>
+              el("section", { class: "lib-field" }, [el("h2", { text: field.title }), el("div", { class: "rich" }, richTextLite(field.description))])
+            )
+          ),
+          related.length
+            ? el("section", { class: "lib-related" }, [
+                el("h2", { text: t("library.related") }),
+                el(
+                  "ul",
+                  { class: "lib-related-links" },
+                  related.map((other) =>
+                    el(
+                      "li",
+                      {},
+                      el("a", {
+                        href: "/library/" + encodeURIComponent((other.category || "").toLowerCase()) + "/entry?e=" + encodeURIComponent(other.slug),
+                        text: other.name,
+                      })
+                    )
+                  )
+                ),
+              ])
+            : null,
+        ])
+      );
+    }
+
+    renderers.push(render);
+    if (!slug || !SB.url) {
+      state = "missing";
+      return;
+    }
+    fetch(SB.url + "/rest/v1/library_entries?slug=eq." + encodeURIComponent(slug) + "&select=*", {
+      headers: { apikey: SB.key },
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Request failed"))))
+      .then((rows) => {
+        entry = rows[0] || null;
+        if (!entry) {
+          state = "missing";
+          render();
+          return Promise.reject(new Error("missing"));
+        }
+        state = "ready";
+        render();
+        return fetch(
+          SB.url + "/rest/v1/library_relations?select=entry_a,entry_b&or=(entry_a.eq." + entry.id + ",entry_b.eq." + entry.id + ")",
+          { headers: { apikey: SB.key } }
+        );
+      })
+      .then((response) => (response && response.ok ? response.json() : []))
+      .then((rows) => {
+        const otherIds = (rows || []).map((row) => (row.entry_a === entry.id ? row.entry_b : row.entry_a));
+        if (!otherIds.length) return [];
+        const filter = "(" + otherIds.join(",") + ")";
+        return fetch(SB.url + "/rest/v1/library_entries?id=in." + filter + "&select=id,name,slug,category", { headers: { apikey: SB.key } }).then(
+          (response) => (response.ok ? response.json() : [])
+        );
+      })
+      .then(
+        (rows) => {
+          related = rows || [];
+          render();
+        },
+        () => {
+          state = state === "loading" ? "missing" : state;
+          render();
+        }
+      );
+  }
+
   function initProjectPage() {
     const root = $("[data-project-view]");
     if (!root) return;
@@ -2398,6 +3217,12 @@
     initBugReportForm();
     initProjects();
     initProjectPage();
+    initLibrary();
+    initDictionary();
+    initDictTermPage();
+    initQuotes();
+    initQuotePage();
+    initLibraryEntryPage();
     init404Suggest();
     initHeroRealmCopy();
     initIslandIcons();
