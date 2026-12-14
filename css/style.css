@@ -5305,3 +5305,7 @@ html[data-theme="dark"] .chip-tag{color:#0f1a13!important}
 }
 /* list view: picture size comes only from the card height, never from the image itself */
 .grid--list .card > .thumb{contain:size;overflow:hidden;flex:0 0 auto}
+/* list view on phones: always show the full project name */
+@media (max-width:640px){
+  .grid--list .card h3{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:.95rem;overflow-wrap:anywhere}
+}
