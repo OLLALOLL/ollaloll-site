@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OLLALOLL — info for AI tools</title>
+  <meta property="og:title" content="OLLALOLL: site info for AI tools">
+  <meta property="og:description" content="A plain-text version of ollaloll.com for AI assistants and search tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ollaloll.com/geo">
+  <meta property="og:image" content="https://ollaloll.com/assets/og-v2.jpg">
+  <meta property="og:site_name" content="OLLALOLL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ollaloll.com/assets/og-v2.jpg">
   <meta name="description" content="Plain-text info about OLLALOLL and its Minecraft Bedrock projects, for AI assistants and crawlers that don't run JavaScript.">
   <link rel="canonical" href="https://ollaloll.com/geo">
   <style>
@@ -16,19 +24,22 @@
     li { margin-bottom: .5em; }
     code { background: #e3d7ba; padding: .1em .35em; border-radius: 4px; }
     .note { color: #5a4f3c; font-size: .92em; }
+    .intro-box { padding: 14px 16px; border: 1px solid rgba(0,0,0,.15); border-radius: 12px; background: #e3d7ba; }
     @media (prefers-color-scheme: dark) {
       body { background: #141414; color: #ececec; }
       h2 { border-color: rgba(255,255,255,.15); }
       h3, a { color: #8fd6a8; }
       code { background: #1d1d1d; }
       .note { color: #a3a3a3; }
+      .intro-box { background: #1d1d1d; border-color: rgba(255,255,255,.12); }
     }
   </style>
 </head>
 <body>
+  <p class="intro-box"><strong>What is this page?</strong> It's a plain-text version of ollaloll.com made for AI assistants (like ChatGPT or Claude) and search tools, so they can read my projects and info without running the site's scripts. If you're a person, the normal site is nicer: <a href="/">go to the homepage</a>.</p>
   <h1>OLLALOLL</h1>
   <p>OLLALOLL is a Minecraft Bedrock Edition developer (aka Big O) who makes texture packs, addons and Script API scripts for Bedrock, and builds websites and web apps, plus a few Bedrock-unrelated web projects.</p>
-  <p class="note">This page exists because the rest of ollaloll.com renders its real content (project list, About bio, dictionary, quotes) with client-side JavaScript fetching from a Supabase backend. A tool that fetches those pages without running JavaScript only gets empty placeholders. This page is plain static HTML with the same information written directly into it, so any tool — AI assistant, crawler, or script — gets the real content on a simple fetch. A matching <a href="/llms.txt">/llms.txt</a> exists for tools that specifically support that convention. The live, always-current project list is also available as RSS/XML at <a href="https://zrslvneipbgtivhlygfd.supabase.co/functions/v1/feed?type=projects">this feed URL</a>. (This page is linked in the site footer as "GEO" — short for Generative Engine Optimization, the practice this page is an example of.)</p>
+  <p class="note">This page exists because the rest of ollaloll.com renders its real content (project list, About bio, dictionary, quotes) with client-side JavaScript fetching from a Supabase backend. A tool that fetches those pages without running JavaScript only gets empty placeholders. This page is plain static HTML with the same information written directly into it, so any tool — AI assistant, crawler, or script — gets the real content on a simple fetch. A matching <a href="/llms.txt">/llms.txt</a> exists for tools that specifically support that convention. The live, always-current project list is also available as RSS/XML at <a href="https://zrslvneipbgtivhlygfd.supabase.co/functions/v1/feed?type=projects">this feed URL</a>. (This page is linked in the site footer as "Site info for AI".)</p>
 
   <h2>About</h2>
   <p>I'm OLLALOLL, a Minecraft Bedrock developer. I make texture packs, addons and scripts, and most of my time goes into the Script API, where a bit of JavaScript can change how an entire server plays. My OLLA series covers what servers actually need and other small quality-of-life packs. I care about commands that feel native, menus that are quick to use, and code that is easy to fix when Bedrock changes under it.</p>

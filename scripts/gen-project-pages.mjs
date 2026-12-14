@@ -34,7 +34,11 @@ for (const p of projects) {
   let desc = String(p.description || "").replace(/\s+/g, " ").trim();
   if (desc.length > 200) desc = desc.slice(0, 197).trimEnd() + "...";
   if (!desc) desc = "A Minecraft Bedrock project by OLLALOLL.";
-  const img = (p.images || []).find((u) => /^https:\/\//.test(u)) || SITE + "/assets/og-v2.jpg";
+  // Discord/X show a big wide preview, so prefer a wide gallery screenshot over the small square icon
+  const imgs = (p.images || []).filter((u) => /^https:\/\//.test(u));
+  const wide = imgs.find((u) => !/\/avatars\//.test(u));
+  const img = wide || imgs[0] || SITE + "/assets/og-v2.jpg";
+  const cardType = wide || !imgs.length ? "summary_large_image" : "summary";
   const url = `${SITE}/p/${p.slug}`;
   const title = `${name} | OLLALOLL`;
   const ld = {
@@ -60,6 +64,8 @@ for (const p of projects) {
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${esc(url)}$2`)
     .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${esc(img)}$2`)
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(img)}$2`)
+    .replace(/(<meta name="twitter:card" content=")[^"]*(")/, `$1${cardType}$2`)
+    .replace(/(<meta property="og:image" content="[^"]*">)/, `$1\n  <meta property="og:image:alt" content="${esc(name)}">`)
     .replace('<meta property="og:image:width" content="1200">\n', "")
     .replace('<meta property="og:image:height" content="630">\n', "")
     .replace(/\s*<link rel="canonical"[^>]*>/, "")
