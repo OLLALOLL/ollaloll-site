@@ -8,7 +8,7 @@ I'm OLLALOLL, a Minecraft Bedrock developer. I make texture packs, addons and sc
 
 Minecraft isn't only what I build for, it's what I do: PvP (fast fights, kits and arenas — I also built a PvP tier list around it), redstone (farms, hidden doors, clocks and contraptions), trapping, and commands (command blocks, selectors and execute chains — a lot of my addon ideas start here).
 
-Outside Minecraft I build websites and web apps in plain HTML, CSS and JavaScript, usually with a Supabase backend, and I build Discord bots too. I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard (ollaloll.com/genghistiers). I also built Beaver Transceiver, a mobile-first group chat app (ollaloll.com/beaver).
+Outside Minecraft I build websites and web apps in plain HTML, CSS and JavaScript, usually with a Supabase backend, and I build Discord bots too. I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard (tiers.ollaloll.com). I also built Beaver Transceiver, a mobile-first group chat app (ollaloll.com/beaver).
 
 ## Pages
 
