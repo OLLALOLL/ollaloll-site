@@ -5243,26 +5243,32 @@ html[data-theme="dark"] .badge-featured{color:#141414}
 .view-btn:hover{color:var(--ink)}
 .view-btn[aria-pressed="true"]{background:var(--grad);color:var(--bg)}
 
-/* list view */
+/* card body is invisible in grid view (children act as direct card children) */
+.card-body{display:contents}
+/* list view: square picture flush with the card, as tall as the card */
 .grid.grid--list{grid-template-columns:1fr;gap:14px}
-.grid--list .card{display:grid;grid-template-columns:240px 1fr;column-gap:22px;row-gap:8px;align-items:start;padding:14px}
-.grid--list .card > .thumb{grid-row:1 / span 6;margin:0;aspect-ratio:auto;width:100%;max-width:100%;min-width:0;height:100%;min-height:150px;align-self:stretch}
-.grid--list .card > :not(.thumb){grid-column:2}
+.grid--list .card{display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.grid--list .card > .thumb{flex:none;align-self:stretch;height:auto;width:auto;aspect-ratio:1/1;min-height:0;margin:0;border-radius:0}
+.grid--list .card-body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;min-width:0;padding:18px 22px}
 .grid--list .card h3{margin:0}
 .grid--list .card .card-desc{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.grid--list .card .card-actions{margin-top:4px}
+.grid--list .card .tags{flex-wrap:nowrap;overflow:hidden;margin:0}
+.grid--list .card .card-actions{margin-top:auto}
 .grid--list > .skeleton-group{grid-template-columns:1fr}
+/* phones: compact rows */
 @media (max-width:640px){
-  .grid--list .card{grid-template-columns:110px 1fr;column-gap:14px;padding:12px}
-  .grid--list .card > .thumb{min-height:0;height:auto;aspect-ratio:1/1;align-self:start;grid-row:1 / span 3}
-  .grid--list .card > .card-actions,.grid--list .card > .tags{grid-column:1 / -1}
-  .grid--list .card .tags{display:none}
+  .grid.grid--list{gap:10px}
+  .grid--list .card-body{gap:4px;padding:10px 12px}
+  .grid--list .card .meta .meta-text,.grid--list .card .tags,.grid--list .card .badge-featured,.grid--list .card .badge-new{display:none}
+  .grid--list .card h3{font-size:1rem;line-height:1.25}
+  .grid--list .card .card-desc{-webkit-line-clamp:1;font-size:.88rem}
+  .grid--list .card .card-actions{gap:6px;margin-top:4px}
+  .grid--list .card .card-actions .btn{padding:6px 12px;min-height:34px;font-size:.85rem}
 }
-
-/* list view: square pictures (same shape as CurseForge icons) */
-.grid--list .card{grid-template-columns:160px 1fr}
-.grid--list .card > .thumb{aspect-ratio:1/1;width:100%;height:auto;min-height:0;align-self:start}
-@media (max-width:640px){.grid--list .card{grid-template-columns:110px 1fr}}
+/* phones: no Report a bug button on cards */
+@media (max-width:640px){
+  .card .card-actions a[href^="/report-bug"]{display:none}
+}
 
 /* clickable tags */
 .tags li{padding:0;border:0}
@@ -5289,3 +5295,11 @@ html[data-theme="dark"] .chip-tag{color:#0f1a13!important}
 .skeleton-group:not(.grid > .skeleton-group) .skeleton-btns,
 .skeleton-group:not(.grid > .skeleton-group) .skeleton-line-tag{display:none}
 .skeleton-group:not(.grid > .skeleton-group) .skeleton-card{padding:20px;border:1px solid var(--line);border-radius:24px;background:var(--glass);gap:10px}
+@media (max-width:640px){
+  .grid--list .card .card-desc{display:none}
+  .grid--list .card h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .grid--list .card .card-actions{flex-wrap:nowrap}
+  .grid--list .card .card-actions .btn{white-space:nowrap}
+  .grid--list .card .card-actions a[target="_blank"]:not(.btn-primary) span:last-child{display:none}
+  .grid--list .card .card-actions a[target="_blank"]:not(.btn-primary){padding:6px 10px}
+}
