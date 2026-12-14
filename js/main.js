@@ -903,11 +903,13 @@
 
     return el("article", { class: "card card-clickable" }, [
       thumb,
-      metaLine(project, type),
-      el("h3", {}, el("a", { class: "card-title-link", href: link, text: project.name })),
-      el("p", { class: "card-desc", text: project.description || "" }),
-      project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", {}, el("a", { class: "tag-link", href: "/projects?tag=" + encodeURIComponent(tag), "data-tag": tag, text: tag })))) : null,
-      el("div", { class: "card-actions" }, buttons),
+      el("div", { class: "card-body" }, [
+        metaLine(project, type),
+        el("h3", {}, el("a", { class: "card-title-link", href: link, text: project.name })),
+        el("p", { class: "card-desc", text: project.description || "" }),
+        project.tags && project.tags.length ? el("ul", { class: "tags" }, project.tags.map((tag) => el("li", {}, el("a", { class: "tag-link", href: "/projects?tag=" + encodeURIComponent(tag), "data-tag": tag, text: tag })))) : null,
+        el("div", { class: "card-actions" }, buttons),
+      ]),
     ]);
   }
 
