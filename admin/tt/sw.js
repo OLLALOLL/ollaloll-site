@@ -1,5 +1,5 @@
 // Service worker for the /admin/tt/ timetable. Network-first, falls back to cache offline.
-const CACHE = "tt-v1";
+const CACHE = "tt-v2";
 const SHELL = ["/admin/tt/", "/admin/tt/manifest.webmanifest", "/admin/tt/icon-192.png", "/admin/tt/icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
