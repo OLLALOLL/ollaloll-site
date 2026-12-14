@@ -38,7 +38,7 @@
           "I'm the founder of Genghis Tiers, a Minecraft PvP tier list and leaderboard.",
         ],
         items: [
-          { title: "Genghis Tiers", text: "A PvP tier list and leaderboard with per-gamemode ratings.", url: "https://ollaloll.com/genghistiers" },
+          { title: "Genghis Tiers", text: "A PvP tier list and leaderboard with per-gamemode ratings.", url: "https://tiers.ollaloll.com" },
           { title: "Beaver Transceiver", text: "A mobile-first, Discord-like group chat app with accounts, friends and realtime DMs.", url: "https://ollaloll.com/beaver" },
         ],
       },
