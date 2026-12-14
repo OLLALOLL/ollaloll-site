@@ -5303,3 +5303,5 @@ html[data-theme="dark"] .chip-tag{color:#0f1a13!important}
   .grid--list .card .card-actions a[target="_blank"]:not(.btn-primary) span:last-child{display:none}
   .grid--list .card .card-actions a[target="_blank"]:not(.btn-primary){padding:6px 10px}
 }
+/* list view: picture size comes only from the card height, never from the image itself */
+.grid--list .card > .thumb{contain:size;overflow:hidden;flex:0 0 auto}
