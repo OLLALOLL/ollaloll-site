@@ -3457,12 +3457,6 @@
     apply(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  // follow the phone/computer setting until the person picks a theme themselves
-  try {
-    var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    var onSys = function (e) { if (!get()) apply(e.matches ? "dark" : "light"); };
-    if (mq.addEventListener) mq.addEventListener("change", onSys); else if (mq.addListener) mq.addListener(onSys);
-  } catch (e) {}
 })();
 
 

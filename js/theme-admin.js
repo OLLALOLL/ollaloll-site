@@ -42,10 +42,5 @@
     apply(root() === "dark" ? "dark" : "light");
   }
   function root() { return document.documentElement.getAttribute("data-theme"); }
-  try {
-    var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    var onSys = function (e) { if (!get()) apply(e.matches ? "dark" : "light"); };
-    if (mq.addEventListener) mq.addEventListener("change", onSys);
-  } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
